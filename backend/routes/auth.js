@@ -1,0 +1,88 @@
+import express from 'express';
+import User from '../models/User.js';
+import { hashPassword, requireAuth, signToken, verifyPassword } from '../utils/auth.js';
+
+const router = express.Router();
+
+function sanitizeUser(user) {
+  return {
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    companyName: user.companyName,
+    role: user.role,
+  };
+}
+
+// POST /api/auth/register - Customer registration
+router.post('/register', async (req, res) => {
+  try {
+    const { name, email, phone = '', companyName = '', password } = req.body;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({ message: 'Name, email, and password are required.' });
+    }
+    if (String(password).length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters.' });
+    }
+
+    const existing = await User.findOne({ email: String(email).toLowerCase().trim() });
+    if (existing) {
+      return res.status(409).json({ message: 'An account with this email already exists.' });
+    }
+
+    const user = await User.create({
+      name: String(name).trim(),
+      email: String(email).toLowerCase().trim(),
+      phone: String(phone).trim(),
+      companyName: String(companyName).trim(),
+      role: 'customer',
+      passwordHash: hashPassword(String(password)),
+    });
+
+    const token = signToken(user);
+    res.status(201).json({ token, user: sanitizeUser(user) });
+  } catch (err) {
+    res.status(500).json({ message: 'Registration failed', error: err.message });
+  }
+});
+
+// POST /api/auth/login - Customer or Admin login
+router.post('/login', async (req, res) => {
+  try {
+    const { email, password, portalRole } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({ message: 'Email and password are required.' });
+    }
+
+    const user = await User.findOne({ email: String(email).toLowerCase().trim() });
+    if (!user || !verifyPassword(String(password), user.passwordHash)) {
+      return res.status(401).json({ message: 'Invalid email or password.' });
+    }
+
+    if (portalRole === 'admin' && user.role !== 'admin') {
+      return res
+        .status(403)
+        .json({ message: 'This account is a Customer account. Switch to Customer Login.' });
+    }
+
+    const token = signToken(user);
+    res.json({ token, user: sanitizeUser(user) });
+  } catch (err) {
+    res.status(500).json({ message: 'Login failed', error: err.message });
+  }
+});
+
+// GET /api/auth/me
+router.get('/me', requireAuth, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).lean();
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    res.json({ user: sanitizeUser(user) });
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to load profile', error: err.message });
+  }
+});
+
+export default router;
