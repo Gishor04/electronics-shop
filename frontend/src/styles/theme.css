@@ -2058,6 +2058,15 @@ textarea {
     padding: 10px 10px 12px;
     gap: 6px;
   }
+  .product-meta-top {
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: 10.5px;
+  }
+  .brand-label {
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+  }
   .product-title {
     font-size: 13px;
     min-height: 35px;
