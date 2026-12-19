@@ -32,20 +32,21 @@ export default function FloatingWhatsAppWidget({ currentUser, hasCompareTray }) 
     <div
       style={{
         position: 'fixed',
-        right: 22,
-        bottom: hasCompareTray ? 78 : 22,
+        right: 14,
+        bottom: hasCompareTray ? 76 : 'max(14px, env(safe-area-inset-bottom))',
         zIndex: 85,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'flex-end',
         gap: 10,
+        maxWidth: 'calc(100vw - 24px)',
       }}
     >
       {open && (
         <div
           className="panel-card"
           style={{
-            width: 310,
+            width: 'min(310px, calc(100vw - 24px))',
             padding: 16,
             boxShadow: '0 20px 44px rgba(8, 19, 41, 0.28)',
             borderColor: '#16794B',

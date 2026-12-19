@@ -75,6 +75,7 @@ export default function App() {
   const [perPage, setPerPage] = useState(24);
   const [happySeconds, setHappySeconds] = useState(18540);
   const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   // Cart & Saved (persisted)
   const [cart, setCart] = useState(() => {
@@ -658,8 +659,17 @@ export default function App() {
                 </p>
               </div>
 
-              {/* Sort + Grid / List View Switcher */}
+              {/* Sort + Grid / List View Switcher + Mobile Filter Toggle */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className={`mobile-filter-toggle-btn ${mobileFiltersOpen ? 'active' : ''}`}
+                  onClick={() => setMobileFiltersOpen((o) => !o)}
+                >
+                  <SlidersHorizontal size={14} />
+                  {mobileFiltersOpen ? 'Hide Filters' : 'Filters'}
+                </button>
+
                 <div className="view-toggle-group" role="group" aria-label="View mode">
                   <button
                     type="button"
@@ -721,8 +731,8 @@ export default function App() {
             )}
 
             <div className="catalog-layout-grid">
-              {/* Left Filter Sidebar (Singhagiri Style) */}
-              <aside className="filter-sidebar">
+              {/* Left Filter Sidebar (Singhagiri Style — collapsible on mobile) */}
+              <aside className={`filter-sidebar ${mobileFiltersOpen ? 'mobile-open' : ''}`}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <strong style={{ fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <SlidersHorizontal size={15} color="var(--caramel)" />

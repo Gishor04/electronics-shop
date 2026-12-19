@@ -160,8 +160,8 @@ export default function ProductDetailModal({
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
-              gap: 24,
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))',
+              gap: 20,
             }}
           >
             {/* Left Image + Brochure / Share / Supplier Card */}
@@ -323,7 +323,7 @@ export default function ProductDetailModal({
                   >
                     Wholesale &amp; Retail Tier Pricing (Click tier to apply)
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(92px, 1fr))', gap: 8 }}>
                     {product.priceTiers.map((tier, idx) => {
                       const isActive =
                         quantity >= tier.minQty &&
@@ -404,7 +404,7 @@ export default function ProductDetailModal({
               </div>
 
               {/* Action Buttons */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <div className="modal-action-2col">
                 <button
                   type="button"
                   onClick={() => {
@@ -488,7 +488,8 @@ export default function ProductDetailModal({
                           key={idx}
                           style={{
                             display: 'grid',
-                            gridTemplateColumns: '140px 1fr',
+                            gridTemplateColumns: 'minmax(95px, 140px) 1fr',
+                            gap: 8,
                             padding: '8px 12px',
                             fontSize: 12.5,
                             borderBottom:

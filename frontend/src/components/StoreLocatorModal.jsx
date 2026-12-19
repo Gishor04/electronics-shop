@@ -149,7 +149,8 @@ export default function StoreLocatorModal({ isOpen, onClose }) {
                 borderRadius: 999,
                 padding: '7px 14px',
                 background: 'var(--surface)',
-                minWidth: 230,
+                flex: '1 1 210px',
+                minWidth: 0,
               }}
             >
               <Search size={15} color="var(--espresso-muted)" />
@@ -174,7 +175,7 @@ export default function StoreLocatorModal({ isOpen, onClose }) {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(250px, 100%), 1fr))',
               gap: 14,
             }}
           >
@@ -261,7 +262,7 @@ export default function StoreLocatorModal({ isOpen, onClose }) {
                     marginTop: 'auto',
                     paddingTop: 6,
                     display: 'grid',
-                    gridTemplateColumns: '1fr 1fr 1fr',
+                    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
                     gap: 8,
                   }}
                 >
