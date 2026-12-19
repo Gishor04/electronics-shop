@@ -38,7 +38,7 @@ export default function AdminDashboardModal({ isOpen, onClose, products, onProdu
   const [newProduct, setNewProduct] = useState({
     title: '',
     brand: '',
-    category: 'Smart TVs & Displays',
+    category: 'LED & 4K Smart TVs',
     price: '',
     originalPrice: '',
     stock: '20',
@@ -85,7 +85,7 @@ export default function AdminDashboardModal({ isOpen, onClose, products, onProdu
       setNewProduct({
         title: '',
         brand: '',
-        category: 'Smart TVs & Displays',
+        category: 'LED & 4K Smart TVs',
         price: '',
         originalPrice: '',
         stock: '20',

@@ -10,6 +10,10 @@ import {
   ChevronUp,
   ChevronRight,
   MessageCircle,
+  User,
+  Shield,
+  Package,
+  LogOut,
 } from 'lucide-react';
 
 const SUB_TYPE_GROUPS = {
@@ -57,6 +61,11 @@ export default function Header({
   onToggleSavedOnly,
   onOpenRfq,
   onOpenBranches,
+  currentUser,
+  onOpenAuth,
+  onLogout,
+  onOpenMyOrders,
+  onOpenAdmin,
   theme,
   onChangeTheme,
 }) {
@@ -266,6 +275,41 @@ export default function Header({
                 <span>Saved</span>
                 {savedCount > 0 && <span className="badge-count">{savedCount}</span>}
               </button>
+
+              {!currentUser ? (
+                <button type="button" className="header-btn" onClick={onOpenAuth}>
+                  <User size={15} />
+                  <span>Log In</span>
+                </button>
+              ) : (
+                <>
+                  {currentUser.role === 'admin' ? (
+                    <button
+                      type="button"
+                      className="header-btn admin-pill-btn"
+                      onClick={onOpenAdmin}
+                    >
+                      <Shield size={15} />
+                      <span>Admin Panel</span>
+                    </button>
+                  ) : (
+                    <button type="button" className="header-btn" onClick={onOpenMyOrders}>
+                      <Package size={15} />
+                      <span>{currentUser.name.split(' ')[0]}’s Orders</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    className="header-btn"
+                    onClick={onLogout}
+                    title="Sign Out"
+                  >
+                    <LogOut size={15} />
+                    <span>Logout</span>
+                  </button>
+                </>
+              )}
 
               <a
                 href={`https://wa.me/94788590402?text=${encodeURIComponent(

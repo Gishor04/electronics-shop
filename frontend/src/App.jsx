@@ -27,6 +27,9 @@ import ProductCard from './components/ProductCard';
 import ProductDetailModal from './components/ProductDetailModal';
 import CheckoutModal from './components/CheckoutModal';
 import RfqModal from './components/RfqModal';
+import AuthModal from './components/AuthModal';
+import AdminDashboardModal from './components/AdminDashboardModal';
+import MyOrdersModal from './components/MyOrdersModal';
 import PowerCalculatorModal from './components/PowerCalculatorModal';
 import CompareProfitModal from './components/CompareProfitModal';
 import WarrantyVaultModal from './components/WarrantyVaultModal';
@@ -48,6 +51,12 @@ export default function App() {
     const saved = localStorage.getItem('ykp_theme');
     return saved === 'midnight' ? 'midnight' : 'vibrant';
   });
+
+  // Auth (unified login: Admin unlocks silently only for admin account; new customers can sign up)
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [myOrdersOpen, setMyOrdersOpen] = useState(false);
 
   // Filters (Alibaba + Singhagiri Retail Filters)
   const [searchQuery, setSearchQuery] = useState('');
@@ -105,6 +114,21 @@ export default function App() {
       setToast((prev) => (prev === msg ? '' : prev));
     }, 3200);
   }
+
+  // Restore session silently in background if token exists (never blocks public storefront)
+  useEffect(() => {
+    const token = localStorage.getItem('ykp_token');
+    if (!token) return;
+    api
+      .getMe()
+      .then((res) => {
+        setCurrentUser(res.user);
+      })
+      .catch(() => {
+        localStorage.removeItem('ykp_token');
+        setCurrentUser(null);
+      });
+  }, []);
 
   const loadMeta = useCallback(async () => {
     try {
@@ -250,6 +274,14 @@ export default function App() {
     }
   }
 
+  function handleLogout() {
+    localStorage.removeItem('ykp_token');
+    setCurrentUser(null);
+    setAdminOpen(false);
+    setMyOrdersOpen(false);
+    showToast('Signed out');
+  }
+
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header
@@ -284,6 +316,11 @@ export default function App() {
         onBookProduct={handleBookNow}
         onOpenRfq={() => setRfqState({ open: true, product: null })}
         onOpenBranches={() => setStoreLocatorOpen(true)}
+        currentUser={currentUser}
+        onOpenAuth={() => setAuthOpen(true)}
+        onLogout={handleLogout}
+        onOpenMyOrders={() => setMyOrdersOpen(true)}
+        onOpenAdmin={() => setAdminOpen(true)}
         theme={theme}
         onChangeTheme={setTheme}
       />
@@ -907,7 +944,7 @@ export default function App() {
       />
 
       <CheckoutModal
-        key="guest-whatsapp-booking"
+        key={currentUser?.id || 'guest-whatsapp-booking'}
         isOpen={checkoutOpen}
         onClose={() => {
           setCheckoutOpen(false);
@@ -915,7 +952,7 @@ export default function App() {
         }}
         cartItems={quickBookItems || []}
         isQuickBook
-        currentUser={null}
+        currentUser={currentUser}
         onOrderComplete={() => {
           showToast('Booking saved! Sending details with your name to WhatsApp (+94 78 859 0402).');
         }}
@@ -926,6 +963,34 @@ export default function App() {
         isOpen={rfqState.open}
         onClose={() => setRfqState({ open: false, product: null })}
         initialProduct={rfqState.product}
+      />
+
+      <AuthModal
+        isOpen={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onAuthSuccess={(user) => {
+          setCurrentUser(user);
+          showToast(`Welcome, ${user.name}!`);
+          if (user.role === 'admin') {
+            setAdminOpen(true);
+          }
+        }}
+      />
+
+      <AdminDashboardModal
+        isOpen={adminOpen && currentUser?.role === 'admin'}
+        onClose={() => setAdminOpen(false)}
+        products={products}
+        onProductsChanged={() => {
+          loadCatalog();
+          loadMeta();
+        }}
+      />
+
+      <MyOrdersModal
+        isOpen={myOrdersOpen}
+        onClose={() => setMyOrdersOpen(false)}
+        user={currentUser}
       />
 
       <PowerCalculatorModal
@@ -946,11 +1011,11 @@ export default function App() {
       />
 
       <WarrantyVaultModal
-        key="public-warranty"
+        key={currentUser?.id || 'public-warranty'}
         isOpen={warrantyOpen}
         onClose={() => setWarrantyOpen(false)}
         products={products}
-        currentUser={null}
+        currentUser={currentUser}
       />
 
       <StoreLocatorModal
@@ -959,7 +1024,7 @@ export default function App() {
       />
 
       <FloatingWhatsAppWidget
-        currentUser={null}
+        currentUser={currentUser}
         hasCompareTray={compareIds.length > 0}
       />
 
