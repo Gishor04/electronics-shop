@@ -49,8 +49,11 @@ export default function App() {
   const [apiError, setApiError] = useState('');
   const [paymentMode, setPaymentMode] = useState('design_preview');
 
-  // Theme ('vibrant' | 'midnight' | 'espresso')
-  const [theme, setTheme] = useState(() => localStorage.getItem('ykp_theme') || 'vibrant');
+  // Theme ('vibrant' | 'midnight')
+  const [theme, setTheme] = useState(() => {
+    const saved = localStorage.getItem('ykp_theme');
+    return saved === 'midnight' ? 'midnight' : 'vibrant';
+  });
 
   // Auth
   const [currentUser, setCurrentUser] = useState(null);

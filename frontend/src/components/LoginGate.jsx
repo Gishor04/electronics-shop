@@ -92,7 +92,6 @@ export default function LoginGate({ onAuthSuccess, theme, onChangeTheme }) {
               {[
                 { id: 'vibrant', label: 'YK Signature' },
                 { id: 'midnight', label: 'Midnight Gold' },
-                { id: 'espresso', label: 'Ivory Espresso' },
               ].map((t) => (
                 <button
                   key={t.id}
