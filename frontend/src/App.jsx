@@ -631,13 +631,19 @@ export default function App() {
                 (2025–2026). Every product is backed by genuine showroom stock, official warranty
                 cards, and islandwide service across Jaffna, Chavakachcheri &amp; Nelliyadi.
               </p>
-              <div style={{ display: 'grid', gap: 6, fontSize: 13.5 }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <MapPin size={16} color="var(--caramel)" /> Head Showroom: 39, Stanley Road, Jaffna (021 222 3536)
-                </span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <PhoneCall size={16} color="var(--caramel)" /> Jaffna: 076 6289 007 • Chavakachcheri: 077 6189 007 • Nelliyadi: 077 6589 007
-                </span>
+              <div style={{ display: 'grid', gap: 8, fontSize: 13.5 }}>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+                  <MapPin size={16} color="var(--caramel)" style={{ flexShrink: 0, marginTop: 3 }} />
+                  <span>Head Showroom: 39, Stanley Road, Jaffna (021 222 3536)</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+                  <PhoneCall size={16} color="var(--caramel)" style={{ flexShrink: 0, marginTop: 3 }} />
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px' }}>
+                    <span style={{ whiteSpace: 'nowrap' }}>Jaffna: 076 6289 007</span>
+                    <span style={{ whiteSpace: 'nowrap' }}>Chavakachcheri: 077 6189 007</span>
+                    <span style={{ whiteSpace: 'nowrap' }}>Nelliyadi: 077 6589 007</span>
+                  </div>
+                </div>
               </div>
             </div>
 

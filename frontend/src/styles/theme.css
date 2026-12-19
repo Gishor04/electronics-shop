@@ -286,6 +286,7 @@ textarea {
 
 .search-input-wrap {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   padding: 0 12px;
@@ -294,6 +295,7 @@ textarea {
 
 .search-input {
   width: 100%;
+  min-width: 0;
   border: none;
   outline: none;
   font-size: 13.5px;
@@ -2307,6 +2309,7 @@ textarea {
   }
   .search-shell {
     order: 3;
+    flex: 0 0 100%;
     max-width: 100%;
     width: 100%;
   }
