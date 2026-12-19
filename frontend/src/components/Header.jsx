@@ -332,7 +332,7 @@ export default function Header({
               }}
             >
               <Zap size={12} fill="#D91921" />
-              Happy Hours &amp; Combos
+              Red Offer Combos
             </button>
 
             <button

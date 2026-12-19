@@ -10,7 +10,6 @@ import {
   MessageCircle,
   Download,
   Share2,
-  Clock,
   Check,
   Send,
 } from 'lucide-react';
@@ -27,7 +26,6 @@ export default function ProductDetailModal({
   const [quantity, setQuantity] = useState(product?.moq || 1);
   const [activeTab, setActiveTab] = useState('specs');
   const [copiedLink, setCopiedLink] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(14820);
   const [enquiry, setEnquiry] = useState({ name: '', phone: '', message: '' });
   const [enquiryStatus, setEnquiryStatus] = useState('');
 
@@ -37,24 +35,12 @@ export default function ProductDetailModal({
     setEnquiryStatus('');
   }, [product]);
 
-  useEffect(() => {
-    if (!product) return undefined;
-    const timer = setInterval(() => {
-      setSecondsLeft((s) => (s > 0 ? s - 1 : 14400));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [product]);
-
   if (!product) return null;
 
   const activeUnitPrice = getTierUnitPrice(product, quantity);
   const lineTotal = activeUnitPrice * quantity;
   const retailSavings = Math.max(0, (product.price - activeUnitPrice) * quantity);
   const discountPct = getDiscountPercent(product);
-
-  const hrs = String(Math.floor(secondsLeft / 3600)).padStart(2, '0');
-  const mins = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0');
-  const secs = String(secondsLeft % 60).padStart(2, '0');
 
   const whatsappAskUrl = `https://wa.me/94788590402?text=${encodeURIComponent(
     `Hi YK Plaza, I have a question about:\nProduct: ${product.title}\nSKU: ${product.sku}\nPrice: ${formatLKR(
@@ -275,30 +261,6 @@ export default function ProductDetailModal({
                     {product.stock > 0 ? `Available (${product.stock} in stock)` : 'Check Availability'}
                   </span>
                 </div>
-              </div>
-
-              {/* Singhagiri Countdown Bar */}
-              <div
-                style={{
-                  background: '#FFF4F4',
-                  border: '1px solid #FAD1D3',
-                  borderRadius: 10,
-                  padding: '8px 12px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  fontSize: 12.5,
-                  color: '#B8141B',
-                  fontWeight: 700,
-                }}
-              >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <Clock size={14} />
-                  Hurry up! Showroom deal ends in:
-                </span>
-                <span style={{ fontFamily: 'monospace', fontSize: 14 }}>
-                  {hrs}h : {mins}m : {secs}s
-                </span>
               </div>
 
               {/* Alibaba Tiered Pricing Grid */}

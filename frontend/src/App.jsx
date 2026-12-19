@@ -13,7 +13,6 @@ import {
   Sparkles,
   ArrowRight,
   MessageCircle,
-  Clock,
   LayoutGrid,
   List,
   Truck,
@@ -73,7 +72,6 @@ export default function App() {
   const [viewMode, setViewMode] = useState('grid');
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(24);
-  const [happySeconds, setHappySeconds] = useState(18540);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
@@ -205,14 +203,6 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Live Happy Hours Countdown (Singhagiri feature)
-  useEffect(() => {
-    const t = setInterval(() => {
-      setHappySeconds((s) => (s > 0 ? s - 1 : 18000));
-    }, 1000);
-    return () => clearInterval(t);
-  }, []);
-
   // Reset page when filters change
   useEffect(() => {
     setCurrentPage(1);
@@ -248,10 +238,6 @@ export default function App() {
     const start = (safePage - 1) * perPage;
     return visibleProducts.slice(start, start + perPage);
   }, [visibleProducts, perPage, safePage]);
-
-  const happyH = String(Math.floor(happySeconds / 3600)).padStart(2, '0');
-  const happyM = String(Math.floor((happySeconds % 3600) / 60)).padStart(2, '0');
-  const happyS = String(happySeconds % 60).padStart(2, '0');
 
   function clearAllFilters() {
     setSearchQuery('');
@@ -517,31 +503,20 @@ export default function App() {
           </section>
         )}
 
-        {/* Happy Hours & Mega Combo Offers (Singhagiri Countdown Style) */}
+        {/* YK Plaza Mega Combo Offers (Red Mark Specials) */}
         {flashDeals.length > 0 && (
           <section className="flash-section" ref={flashRef}>
             <div className="container">
               <div className="flash-wrapper">
                 <div className="section-header" style={{ marginBottom: 14 }}>
                   <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 4 }}>
-                      <h2
-                        className="section-title"
-                        style={{ display: 'flex', alignItems: 'center', gap: 8 }}
-                      >
-                        <Zap size={22} color="var(--caramel)" fill="var(--caramel)" />
-                        Happy Hours &amp; Mega Combo Offers
-                      </h2>
-                      <div className="happy-countdown-bar">
-                        <Clock size={14} />
-                        <span>Ends In:</span>
-                        <span className="countdown-box">{happyH}h</span>
-                        <span>:</span>
-                        <span className="countdown-box">{happyM}m</span>
-                        <span>:</span>
-                        <span className="countdown-box">{happyS}s</span>
-                      </div>
-                    </div>
+                    <h2
+                      className="section-title"
+                      style={{ display: 'flex', alignItems: 'center', gap: 8 }}
+                    >
+                      <Zap size={22} color="var(--caramel)" fill="var(--caramel)" />
+                      YK Plaza Mega Combo Offers (Red Mark Specials)
+                    </h2>
                     <p className="section-sub">
                       Complete TV, Washing Machine &amp; Fridge home bundles at unbeatable showroom prices
                     </p>
