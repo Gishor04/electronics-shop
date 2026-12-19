@@ -13,6 +13,15 @@ import {
   Sparkles,
   ArrowRight,
   MessageCircle,
+  Clock,
+  LayoutGrid,
+  List,
+  Truck,
+  BadgePercent,
+  Headphones,
+  Award,
+  HelpCircle,
+  Send,
 } from 'lucide-react';
 import Header from './components/Header';
 import HeroMarketplace from './components/HeroMarketplace';
@@ -27,6 +36,8 @@ import MyOrdersModal from './components/MyOrdersModal';
 import PowerCalculatorModal from './components/PowerCalculatorModal';
 import CompareProfitModal from './components/CompareProfitModal';
 import WarrantyVaultModal from './components/WarrantyVaultModal';
+import StoreLocatorModal from './components/StoreLocatorModal';
+import FloatingWhatsAppWidget from './components/FloatingWhatsAppWidget';
 import { api } from './services/api';
 import { formatLKR, getDiscountPercent, getTierUnitPrice } from './utils/format';
 
@@ -48,13 +59,22 @@ export default function App() {
   const [adminOpen, setAdminOpen] = useState(false);
   const [myOrdersOpen, setMyOrdersOpen] = useState(false);
 
-  // Filters
+  // Filters (Alibaba + Singhagiri Retail Filters)
   const [searchQuery, setSearchQuery] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedBrand, setSelectedBrand] = useState('All');
   const [sortBy, setSortBy] = useState('popular');
   const [showSavedOnly, setShowSavedOnly] = useState(false);
+  const [inStockOnly, setInStockOnly] = useState(false);
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [minDiscount, setMinDiscount] = useState(0);
+  const [viewMode, setViewMode] = useState('grid');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [perPage, setPerPage] = useState(24);
+  const [happySeconds, setHappySeconds] = useState(18540);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
 
   // Cart & Saved (persisted)
   const [cart, setCart] = useState(() => {
@@ -81,6 +101,7 @@ export default function App() {
   const [powerCalcOpen, setPowerCalcOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [warrantyOpen, setWarrantyOpen] = useState(false);
+  const [storeLocatorOpen, setStoreLocatorOpen] = useState(false);
   const [compareIds, setCompareIds] = useState([]);
   const [toast, setToast] = useState('');
 
@@ -150,11 +171,14 @@ export default function App() {
     setLoading(true);
     setApiError('');
     try {
+      const serverSort = ['popular', 'price_asc', 'price_desc', 'rating'].includes(sortBy)
+        ? sortBy
+        : 'popular';
       const data = await api.getProducts({
         q: appliedSearch,
         category: selectedCategory,
         brand: selectedBrand,
-        sort: sortBy,
+        sort: serverSort,
         limit: 120,
       });
       setProducts(data.products || []);
@@ -180,10 +204,67 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
+  // Live Happy Hours Countdown (Singhagiri feature)
+  useEffect(() => {
+    const t = setInterval(() => {
+      setHappySeconds((s) => (s > 0 ? s - 1 : 18000));
+    }, 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  // Reset page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [appliedSearch, selectedCategory, selectedBrand, showSavedOnly, inStockOnly, minPrice, maxPrice, minDiscount, sortBy]);
+
   const visibleProducts = useMemo(() => {
-    if (!showSavedOnly) return products;
-    return products.filter((p) => savedIds.includes(p._id));
-  }, [products, showSavedOnly, savedIds]);
+    const minP = Number(minPrice) || 0;
+    const maxP = Number(maxPrice) || Infinity;
+
+    let list = products.filter((p) => {
+      if (showSavedOnly && !savedIds.includes(p._id)) return false;
+      if (inStockOnly && !(Number(p.stock) > 0)) return false;
+      if (p.price < minP || p.price > maxP) return false;
+      if (minDiscount > 0 && getDiscountPercent(p) < minDiscount) return false;
+      return true;
+    });
+
+    if (sortBy === 'discount_desc') {
+      list = [...list].sort((a, b) => getDiscountPercent(b) - getDiscountPercent(a));
+    } else if (sortBy === 'name_asc') {
+      list = [...list].sort((a, b) => a.title.localeCompare(b.title));
+    } else if (sortBy === 'name_desc') {
+      list = [...list].sort((a, b) => b.title.localeCompare(a.title));
+    }
+    return list;
+  }, [products, showSavedOnly, savedIds, inStockOnly, minPrice, maxPrice, minDiscount, sortBy]);
+
+  const totalPages =
+    perPage === 'all' ? 1 : Math.max(1, Math.ceil(visibleProducts.length / perPage));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedProducts = useMemo(() => {
+    if (perPage === 'all') return visibleProducts;
+    const start = (safePage - 1) * perPage;
+    return visibleProducts.slice(start, start + perPage);
+  }, [visibleProducts, perPage, safePage]);
+
+  const happyH = String(Math.floor(happySeconds / 3600)).padStart(2, '0');
+  const happyM = String(Math.floor((happySeconds % 3600) / 60)).padStart(2, '0');
+  const happyS = String(happySeconds % 60).padStart(2, '0');
+
+  function clearAllFilters() {
+    setSearchQuery('');
+    setAppliedSearch('');
+    setSelectedCategory('All');
+    setSelectedBrand('All');
+    setShowSavedOnly(false);
+    setInStockOnly(false);
+    setMinPrice('');
+    setMaxPrice('');
+    setMinDiscount(0);
+    setSortBy('popular');
+    setCurrentPage(1);
+  }
 
   const cartSummary = useMemo(() => {
     let count = 0;
@@ -273,6 +354,11 @@ export default function App() {
         }}
         selectedCategory={selectedCategory}
         onSelectCategory={handleSelectCategory}
+        onSelectBrand={(brand) => {
+          setSelectedBrand(brand);
+          setShowSavedOnly(false);
+          catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
         categories={categories}
         cartCount={cartSummary.count}
         cartTotal={cartSummary.total}
@@ -281,6 +367,10 @@ export default function App() {
         onToggleSavedOnly={() => setShowSavedOnly((s) => !s)}
         onOpenCart={() => setCartOpen(true)}
         onOpenRfq={() => setRfqState({ open: true, product: null })}
+        onOpenBranches={() => setStoreLocatorOpen(true)}
+        onJumpToHappyHours={() =>
+          flashRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }
         currentUser={currentUser}
         onOpenAuth={(portal) => setAuthModal({ open: true, portal })}
         onLogout={handleLogout}
@@ -377,20 +467,80 @@ export default function App() {
           </div>
         </section>
 
-        {/* Flash Deals Strip */}
+        {/* Featured Brands Strip (Singhagiri Style) */}
+        {brands.length > 0 && (
+          <section className="brands-carousel-section">
+            <div className="container">
+              <div className="brands-strip-card">
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    marginBottom: 8,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <strong style={{ fontSize: 13.5, color: 'var(--espresso)' }}>
+                    Featured Authorized Brands
+                  </strong>
+                  <span style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
+                    Click any brand to filter live showroom stock
+                  </span>
+                </div>
+                <div className="brands-strip">
+                  <button
+                    type="button"
+                    className={`brand-logo-tile ${selectedBrand === 'All' ? 'active' : ''}`}
+                    onClick={() => setSelectedBrand('All')}
+                  >
+                    All Brands
+                  </button>
+                  {brands.map((brand) => (
+                    <button
+                      key={brand}
+                      type="button"
+                      className={`brand-logo-tile ${selectedBrand === brand ? 'active' : ''}`}
+                      onClick={() => {
+                        setSelectedBrand(brand);
+                        catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
+                    >
+                      {brand}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Happy Hours & Mega Combo Offers (Singhagiri Countdown Style) */}
         {flashDeals.length > 0 && (
           <section className="flash-section" ref={flashRef}>
             <div className="container">
               <div className="flash-wrapper">
                 <div className="section-header" style={{ marginBottom: 14 }}>
                   <div>
-                    <h2
-                      className="section-title"
-                      style={{ display: 'flex', alignItems: 'center', gap: 8 }}
-                    >
-                      <Zap size={22} color="var(--caramel)" fill="var(--caramel)" />
-                      YK Plaza Mega Combo Offers (Red Mark Specials)
-                    </h2>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 4 }}>
+                      <h2
+                        className="section-title"
+                        style={{ display: 'flex', alignItems: 'center', gap: 8 }}
+                      >
+                        <Zap size={22} color="var(--caramel)" fill="var(--caramel)" />
+                        Happy Hours &amp; Mega Combo Offers
+                      </h2>
+                      <div className="happy-countdown-bar">
+                        <Clock size={14} />
+                        <span>Ends In:</span>
+                        <span className="countdown-box">{happyH}h</span>
+                        <span>:</span>
+                        <span className="countdown-box">{happyM}m</span>
+                        <span>:</span>
+                        <span className="countdown-box">{happyS}s</span>
+                      </div>
+                    </div>
                     <p className="section-sub">
                       Complete TV, Washing Machine &amp; Fridge home bundles at unbeatable showroom prices
                     </p>
@@ -490,78 +640,69 @@ export default function App() {
           </section>
         )}
 
-        {/* Main Product Marketplace Catalog */}
+        {/* Main Product Marketplace Catalog (Singhagiri Filter Sidebar + Grid/List + Pagination) */}
         <section className="catalog-section" ref={catalogRef}>
           <div className="container">
             <div className="section-header">
               <div>
                 <h2 className="section-title">
                   {showSavedOnly
-                    ? 'Your Saved Electronics'
+                    ? 'Your Saved Wishlist Electronics'
                     : selectedCategory === 'All'
                     ? 'All In-Stock TVs, Washing Machines & Refrigerators'
                     : selectedCategory}
                 </h2>
                 <p className="section-sub">
-                  Showing {visibleProducts.length} verified product(s) • Click any item for bulk
-                  tier pricing &amp; specs
+                  Showing {paginatedProducts.length} of {visibleProducts.length} product(s) • Click
+                  any item for bulk tiers, specs &amp; instant WhatsApp booking
                 </p>
               </div>
-            </div>
 
-            {/* Filter & Sort Toolbar */}
-            <div className="filter-toolbar">
-              <div className="brand-pills">
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 5,
-                    fontSize: 12.5,
-                    fontWeight: 700,
-                    color: 'var(--espresso-muted)',
-                    marginRight: 4,
-                  }}
-                >
-                  <SlidersHorizontal size={14} /> Brands:
-                </span>
-                <button
-                  type="button"
-                  className={`brand-pill ${selectedBrand === 'All' ? 'active' : ''}`}
-                  onClick={() => setSelectedBrand('All')}
-                >
-                  All
-                </button>
-                {brands.map((brand) => (
+              {/* Sort + Grid / List View Switcher */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <div className="view-toggle-group" role="group" aria-label="View mode">
                   <button
-                    key={brand}
                     type="button"
-                    className={`brand-pill ${selectedBrand === brand ? 'active' : ''}`}
-                    onClick={() => setSelectedBrand(brand)}
+                    className={`view-toggle-btn ${viewMode === 'grid' ? 'active' : ''}`}
+                    onClick={() => setViewMode('grid')}
+                    title="Grid View"
                   >
-                    {brand}
+                    <LayoutGrid size={14} />
+                    Grid
                   </button>
-                ))}
-              </div>
+                  <button
+                    type="button"
+                    className={`view-toggle-btn ${viewMode === 'list' ? 'active' : ''}`}
+                    onClick={() => setViewMode('list')}
+                    title="List View"
+                  >
+                    <List size={14} />
+                    List
+                  </button>
+                </div>
 
-              <div className="sort-controls">
-                <label
-                  htmlFor="sort-select"
-                  style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--espresso-muted)' }}
-                >
-                  Sort by:
-                </label>
-                <select
-                  id="sort-select"
-                  className="sort-select"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                >
-                  <option value="popular">Most Popular</option>
-                  <option value="price_asc">Price: Low to High</option>
-                  <option value="price_desc">Price: High to Low</option>
-                  <option value="rating">Top Rated</option>
-                </select>
+                <div className="sort-controls">
+                  <label
+                    htmlFor="sort-select"
+                    style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--espresso-muted)' }}
+                  >
+                    Sort:
+                  </label>
+                  <select
+                    id="sort-select"
+                    className="sort-select"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                  >
+                    <option value="popular">Popularity (Default)</option>
+                    <option value="price_asc">Price: Low to High</option>
+                    <option value="price_desc">Price: High to Low</option>
+                    <option value="rating">Highest Rated</option>
+                    <option value="discount_desc">Best Discount %</option>
+                    <option value="name_asc">Alphabetically A – Z</option>
+                    <option value="name_desc">Alphabetically Z – A</option>
+                  </select>
+                </div>
               </div>
             </div>
 
@@ -579,54 +720,229 @@ export default function App() {
               </div>
             )}
 
-            {loading ? (
-              <div className="product-grid">
-                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                  <div
-                    key={n}
-                    className="panel-card"
-                    style={{ height: 370, background: 'var(--linen-light)', opacity: 0.7 }}
-                  />
-                ))}
+            <div className="catalog-layout-grid">
+              {/* Left Filter Sidebar (Singhagiri Style) */}
+              <aside className="filter-sidebar">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <strong style={{ fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <SlidersHorizontal size={15} color="var(--caramel)" />
+                    Filter Products
+                  </strong>
+                  <button
+                    type="button"
+                    onClick={clearAllFilters}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: 'var(--caramel)',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Clear All
+                  </button>
+                </div>
+
+                {/* Availability */}
+                <div>
+                  <h4 className="filter-group-title">Availability</h4>
+                  <label className="filter-check-row">
+                    <input
+                      type="checkbox"
+                      checked={inStockOnly}
+                      onChange={(e) => setInStockOnly(e.target.checked)}
+                    />
+                    <span>Exclude Out of Stock</span>
+                  </label>
+                </div>
+
+                {/* Price Range */}
+                <div>
+                  <h4 className="filter-group-title">Price Range (LKR)</h4>
+                  <div className="price-range-inputs">
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="Min Rs."
+                      value={minPrice}
+                      onChange={(e) => setMinPrice(e.target.value)}
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="Max Rs."
+                      value={maxPrice}
+                      onChange={(e) => setMaxPrice(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                {/* Discount Offers */}
+                <div>
+                  <h4 className="filter-group-title">Offers &amp; Discounts</h4>
+                  {[
+                    { label: 'All Products', value: 0 },
+                    { label: 'Any Discount Offer', value: 1 },
+                    { label: '10% Off or More', value: 10 },
+                    { label: '15% Off or More', value: 15 },
+                  ].map((opt) => (
+                    <label key={opt.value} className="filter-check-row">
+                      <input
+                        type="radio"
+                        name="discount-filter"
+                        checked={minDiscount === opt.value}
+                        onChange={() => setMinDiscount(opt.value)}
+                      />
+                      <span>{opt.label}</span>
+                    </label>
+                  ))}
+                </div>
+
+                {/* Categories */}
+                <div>
+                  <h4 className="filter-group-title">Categories</h4>
+                  <label className="filter-check-row">
+                    <input
+                      type="radio"
+                      name="cat-filter"
+                      checked={selectedCategory === 'All'}
+                      onChange={() => setSelectedCategory('All')}
+                    />
+                    <span>All Categories</span>
+                  </label>
+                  {categories.map((c) => (
+                    <label key={c.name} className="filter-check-row">
+                      <input
+                        type="radio"
+                        name="cat-filter"
+                        checked={selectedCategory === c.name}
+                        onChange={() => setSelectedCategory(c.name)}
+                      />
+                      <span>
+                        {c.name} ({c.count})
+                      </span>
+                    </label>
+                  ))}
+                </div>
+
+                {/* Brands */}
+                <div>
+                  <h4 className="filter-group-title">Brands</h4>
+                  <div style={{ maxHeight: 200, overflowY: 'auto', paddingRight: 4 }}>
+                    <label className="filter-check-row">
+                      <input
+                        type="radio"
+                        name="brand-filter"
+                        checked={selectedBrand === 'All'}
+                        onChange={() => setSelectedBrand('All')}
+                      />
+                      <span>All Brands</span>
+                    </label>
+                    {brands.map((b) => (
+                      <label key={b} className="filter-check-row">
+                        <input
+                          type="radio"
+                          name="brand-filter"
+                          checked={selectedBrand === b}
+                          onChange={() => setSelectedBrand(b)}
+                        />
+                        <span>{b}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </aside>
+
+              {/* Right Catalog Listing */}
+              <div>
+                {loading ? (
+                  <div className="product-grid">
+                    {[1, 2, 3, 4, 5, 6].map((n) => (
+                      <div
+                        key={n}
+                        className="panel-card"
+                        style={{ height: 370, background: 'var(--linen-light)', opacity: 0.7 }}
+                      />
+                    ))}
+                  </div>
+                ) : paginatedProducts.length === 0 ? (
+                  <div className="panel-card" style={{ padding: 48, textAlign: 'center' }}>
+                    <PackageCheck size={42} color="var(--caramel)" style={{ margin: '0 auto 10px' }} />
+                    <h3 style={{ margin: '0 0 6px' }}>No matching electronics found</h3>
+                    <p style={{ margin: '0 0 16px', color: 'var(--espresso-muted)', fontSize: 14 }}>
+                      Try adjusting your price range, stock toggle, or category filters.
+                    </p>
+                    <button
+                      type="button"
+                      className="btn-primary-caramel"
+                      onClick={clearAllFilters}
+                    >
+                      Clear All Filters
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div
+                      className={viewMode === 'grid' ? 'product-grid' : ''}
+                      style={
+                        viewMode === 'list'
+                          ? { display: 'flex', flexDirection: 'column', gap: 12 }
+                          : undefined
+                      }
+                    >
+                      {paginatedProducts.map((product) => (
+                        <ProductCard
+                          key={product._id}
+                          product={product}
+                          viewMode={viewMode}
+                          isSaved={savedIds.includes(product._id)}
+                          isCompared={compareIds.includes(product._id)}
+                          onToggleSave={handleToggleSave}
+                          onToggleCompare={handleToggleCompare}
+                          onOpenDetail={(p) => setDetailProduct(p)}
+                          onAddToCart={handleAddToCart}
+                          onBookNow={handleBookNow}
+                        />
+                      ))}
+                    </div>
+
+                    {/* Pagination Controls (Singhagiri Style) */}
+                    {visibleProducts.length > 0 && (
+                      <div className="pagination-bar">
+                        <div style={{ fontSize: 13, color: 'var(--espresso-soft)', fontWeight: 600 }}>
+                          Page <strong>{safePage}</strong> of <strong>{totalPages}</strong> (
+                          {visibleProducts.length} items)
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                          {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pg) => (
+                            <button
+                              key={pg}
+                              type="button"
+                              className={`page-btn ${safePage === pg ? 'active' : ''}`}
+                              onClick={() => {
+                                setCurrentPage(pg);
+                                catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                              }}
+                            >
+                              {pg}
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            className={`page-btn ${perPage === 'all' ? 'active' : ''}`}
+                            onClick={() => setPerPage((p) => (p === 'all' ? 24 : 'all'))}
+                          >
+                            {perPage === 'all' ? 'Paginate (24)' : 'Show All'}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
-            ) : visibleProducts.length === 0 ? (
-              <div className="panel-card" style={{ padding: 48, textAlign: 'center' }}>
-                <PackageCheck size={42} color="var(--caramel)" style={{ margin: '0 auto 10px' }} />
-                <h3 style={{ margin: '0 0 6px' }}>No matching electronics found</h3>
-                <p style={{ margin: '0 0 16px', color: 'var(--espresso-muted)', fontSize: 14 }}>
-                  Try clearing your search or switching back to All Categories.
-                </p>
-                <button
-                  type="button"
-                  className="btn-primary-caramel"
-                  onClick={() => {
-                    setSearchQuery('');
-                    setAppliedSearch('');
-                    setSelectedCategory('All');
-                    setSelectedBrand('All');
-                    setShowSavedOnly(false);
-                  }}
-                >
-                  Reset Filters
-                </button>
-              </div>
-            ) : (
-              <div className="product-grid">
-                {visibleProducts.map((product) => (
-                  <ProductCard
-                    key={product._id}
-                    product={product}
-                    isSaved={savedIds.includes(product._id)}
-                    isCompared={compareIds.includes(product._id)}
-                    onToggleSave={handleToggleSave}
-                    onToggleCompare={handleToggleCompare}
-                    onOpenDetail={(p) => setDetailProduct(p)}
-                    onAddToCart={handleAddToCart}
-                    onBookNow={handleBookNow}
-                  />
-                ))}
-              </div>
-            )}
+            </div>
           </div>
         </section>
 
@@ -686,6 +1002,121 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        {/* Shopping Help FAQ Section (Singhagiri Style) */}
+        <section className="help-faq-section">
+          <div className="container">
+            <h2 className="section-title" style={{ marginBottom: 14, fontSize: 22 }}>
+              Shopping Help &amp; Customer Guide
+            </h2>
+            <div className="help-faq-grid">
+              <div className="help-faq-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                  <HelpCircle size={18} color="var(--caramel)" />
+                  <strong style={{ fontSize: 14.5 }}>Where can I visit a YK Plaza showroom?</strong>
+                </div>
+                <p style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--espresso-soft)', lineHeight: 1.55 }}>
+                  Visit our Flagship Store at 39, Stanley Road, Jaffna, or our Chavakachcheri and
+                  Nelliyadi branches open daily from 9:00 AM.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setStoreLocatorOpen(true)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: 'var(--caramel)',
+                    fontWeight: 700,
+                    fontSize: 12.5,
+                    padding: 0,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Open Store Locator →
+                </button>
+              </div>
+
+              <div className="help-faq-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                  <MessageCircle size={18} color="#16794B" />
+                  <strong style={{ fontSize: 14.5 }}>How do I book via WhatsApp?</strong>
+                </div>
+                <p style={{ margin: 0, fontSize: 13, color: 'var(--espresso-soft)', lineHeight: 1.55 }}>
+                  Click &quot;Book Now&quot; on any TV, Washer, Fridge or Mega Combo, enter your
+                  name and phone number, and your booking opens directly in WhatsApp (+94 78 859 0402).
+                </p>
+              </div>
+
+              <div className="help-faq-card">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                  <ShieldCheck size={18} color="var(--caramel)" />
+                  <strong style={{ fontSize: 14.5 }}>Are warranties &amp; technicians included?</strong>
+                </div>
+                <p style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--espresso-soft)', lineHeight: 1.55 }}>
+                  Every product includes official manufacturer warranty cards plus YK Plaza&apos;s
+                  Digital Warranty Vault &amp; installation support.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setWarrantyOpen(true)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: 'var(--caramel)',
+                    fontWeight: 700,
+                    fontSize: 12.5,
+                    padding: 0,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Open Warranty Vault →
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Service Value Props Bar (Singhagiri 4-Column Bar) */}
+        <section className="value-props-bar">
+          <div className="container value-props-grid">
+            <div className="value-prop-card">
+              <Truck size={24} color="var(--caramel)" />
+              <div>
+                <strong style={{ display: 'block', fontSize: 13.5 }}>Islandwide Delivery</strong>
+                <span style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
+                  Free delivery above Rs. 75,000
+                </span>
+              </div>
+            </div>
+            <div className="value-prop-card">
+              <BadgePercent size={24} color="var(--caramel)" />
+              <div>
+                <strong style={{ display: 'block', fontSize: 13.5 }}>Best Price Guarantee</strong>
+                <span style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
+                  Red Offer Combos &amp; wholesale tiers
+                </span>
+              </div>
+            </div>
+            <div className="value-prop-card">
+              <Award size={24} color="var(--caramel)" />
+              <div>
+                <strong style={{ display: 'block', fontSize: 13.5 }}>Authorized Top Dealer</strong>
+                <span style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
+                  Samsung, Panasonic, Innovex &amp; LG
+                </span>
+              </div>
+            </div>
+            <div className="value-prop-card">
+              <Headphones size={24} color="#16794B" />
+              <div>
+                <strong style={{ display: 'block', fontSize: 13.5 }}>After-Sales &amp; WhatsApp</strong>
+                <span style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
+                  Dedicated support on +94 78 859 0402
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
       {/* Footer */}
@@ -727,13 +1158,47 @@ export default function App() {
             </div>
 
             <div>
-              <h4 className="footer-heading">Branches &amp; Contact</h4>
-              <div style={{ display: 'grid', gap: 6, fontSize: 13 }}>
+              <h4 className="footer-heading">Branches &amp; Newsletter</h4>
+              <div style={{ display: 'grid', gap: 6, fontSize: 13, marginBottom: 12 }}>
                 <span>39, Stanley Rd, Jaffna • 021 222 3536</span>
-                <span>Jaffna: 076 6289 007</span>
+                <span>Jaffna: 076 6289 007 • Nelliyadi: 077 6589 007</span>
                 <span>Chavakachcheri: 077 6189 007</span>
-                <span>Nelliyadi: 077 6589 007</span>
               </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (newsletterEmail.trim()) {
+                    showToast(`Subscribed ${newsletterEmail.trim()} for Happy Hours & Combo alerts!`);
+                    setNewsletterEmail('');
+                  }
+                }}
+                style={{ display: 'flex', gap: 6 }}
+              >
+                <input
+                  type="email"
+                  required
+                  placeholder="Enter email for Red Offers..."
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  style={{
+                    flex: 1,
+                    borderRadius: 999,
+                    border: '1px solid rgba(255,255,255,0.28)',
+                    background: 'rgba(255,255,255,0.1)',
+                    color: '#FFFFFF',
+                    padding: '7px 12px',
+                    fontSize: 12,
+                    outline: 'none',
+                  }}
+                />
+                <button
+                  type="submit"
+                  className="btn-primary-caramel"
+                  style={{ padding: '7px 12px', fontSize: 12 }}
+                >
+                  <Send size={12} />
+                </button>
+              </form>
             </div>
           </div>
 
@@ -844,6 +1309,16 @@ export default function App() {
         onClose={() => setWarrantyOpen(false)}
         products={products}
         currentUser={currentUser}
+      />
+
+      <StoreLocatorModal
+        isOpen={storeLocatorOpen}
+        onClose={() => setStoreLocatorOpen(false)}
+      />
+
+      <FloatingWhatsAppWidget
+        currentUser={currentUser}
+        hasCompareTray={compareIds.length > 0}
       />
 
       {compareIds.length > 0 && (

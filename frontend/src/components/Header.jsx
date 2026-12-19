@@ -1,8 +1,8 @@
+import { useState } from 'react';
 import {
   Search,
   ShoppingCart,
   ShieldCheck,
-  PhoneCall,
   MapPin,
   FileSpreadsheet,
   Heart,
@@ -11,8 +11,26 @@ import {
   LogOut,
   Package,
   Palette,
+  Zap,
+  ChevronDown,
+  Tag,
 } from 'lucide-react';
 import { formatLKR } from '../utils/format';
+
+const QUICK_BRANDS = [
+  'Samsung',
+  'Innovex',
+  'Hisense',
+  'Panasonic',
+  'LG',
+  'Abans',
+  'Singer',
+  'Candy',
+  'Orel',
+  'Konka',
+  'LMG',
+  'MX',
+];
 
 export default function Header({
   searchQuery,
@@ -20,6 +38,7 @@ export default function Header({
   onSearchSubmit,
   selectedCategory,
   onSelectCategory,
+  onSelectBrand,
   categories,
   cartCount,
   cartTotal,
@@ -28,6 +47,8 @@ export default function Header({
   onToggleSavedOnly,
   onOpenCart,
   onOpenRfq,
+  onOpenBranches,
+  onJumpToHappyHours,
   currentUser,
   onOpenAuth,
   onLogout,
@@ -36,22 +57,59 @@ export default function Header({
   theme,
   onChangeTheme,
 }) {
+  const [brandsOpen, setBrandsOpen] = useState(false);
+
   return (
     <>
-      {/* Top Trade & Showroom Bar */}
+      {/* Top Utility & Branches Bar (Singhagiri Style) */}
       <div className="top-bar">
         <div className="container top-bar-inner">
-          <div className="top-bar-left">
+          <div className="top-bar-left" style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
             <span className="top-bar-pill">
               <MapPin size={13} className="top-bar-accent" />
-              <strong>Branches:</strong> Jaffna (076 6289 007) • Chavakachcheri (077 6189 007) • Nelliyadi (077 6589 007)
+              <strong>Hotline:</strong> 021 222 3536 • WhatsApp: +94 78 859 0402
             </span>
+            <button
+              type="button"
+              onClick={onOpenBranches}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#FFFFFF',
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: 0,
+              }}
+            >
+              <MapPin size={12} className="top-bar-accent" />
+              Branches &amp; Store Locator
+            </button>
           </div>
+
           <div className="top-bar-right">
-            <span className="top-bar-pill">
-              <ShieldCheck size={14} className="top-bar-accent" />
-              Trade Assurance &amp; Warranty
-            </span>
+            <button
+              type="button"
+              onClick={onOpenRfq}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#FFFFFF',
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: 0,
+              }}
+            >
+              <ShieldCheck size={13} className="top-bar-accent" />
+              Corporate &amp; Wholesale Orders
+            </button>
 
             <div className="theme-switcher" title="Switch Store Colour Theme">
               <Palette size={12} color="#F4B956" style={{ marginLeft: 4 }} />
@@ -83,6 +141,7 @@ export default function Header({
               className="brand-logo"
               onClick={() => {
                 onSelectCategory('All');
+                onSelectBrand('All');
                 onSearchChange('');
               }}
             >
@@ -108,7 +167,7 @@ export default function Header({
                 onChange={(e) => onSelectCategory(e.target.value)}
                 aria-label="Filter by category"
               >
-                <option value="All">All Categories</option>
+                <option value="All">Shop By Category</option>
                 {categories.map((cat) => (
                   <option key={cat.name} value={cat.name}>
                     {cat.name}
@@ -142,6 +201,7 @@ export default function Header({
               <button
                 type="button"
                 className="header-btn"
+                title="Saved Wishlist"
                 onClick={onToggleSavedOnly}
                 style={
                   showSavedOnly
@@ -166,7 +226,7 @@ export default function Header({
                     onClick={() => onOpenAuth('customer')}
                   >
                     <User size={15} />
-                    <span>Login</span>
+                    <span>Log In</span>
                   </button>
                   <button
                     type="button"
@@ -220,27 +280,127 @@ export default function Header({
           </div>
         </div>
 
-        {/* Category Quick Strip */}
-        <div className="sub-nav">
-          <div className="container sub-nav-inner">
+        {/* Singhagiri-Inspired Primary Category & Brands Navigation Bar */}
+        <div className="sub-nav" style={{ position: 'relative' }}>
+          <div className="container sub-nav-inner" style={{ alignItems: 'center' }}>
             <button
               type="button"
               className={`sub-nav-chip ${selectedCategory === 'All' ? 'active' : ''}`}
-              onClick={() => onSelectCategory('All')}
+              onClick={() => {
+                onSelectCategory('All');
+                setBrandsOpen(false);
+              }}
             >
-              All Electronics
+              All Categories
             </button>
+
             {categories.map((cat) => (
               <button
                 key={cat.name}
                 type="button"
                 className={`sub-nav-chip ${selectedCategory === cat.name ? 'active' : ''}`}
-                onClick={() => onSelectCategory(cat.name)}
+                onClick={() => {
+                  onSelectCategory(cat.name);
+                  setBrandsOpen(false);
+                }}
               >
                 {cat.name}
               </button>
             ))}
+
+            <button
+              type="button"
+              className={`sub-nav-chip ${brandsOpen ? 'active' : ''}`}
+              onClick={() => setBrandsOpen((o) => !o)}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+            >
+              <Tag size={12} />
+              Brands
+              <ChevronDown size={13} />
+            </button>
+
+            <button
+              type="button"
+              className="sub-nav-chip"
+              onClick={onJumpToHappyHours}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                color: '#D91921',
+                fontWeight: 700,
+              }}
+            >
+              <Zap size={12} fill="#D91921" />
+              Happy Hours &amp; Combos
+            </button>
+
+            <button
+              type="button"
+              className="sub-nav-chip"
+              onClick={onOpenBranches}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+            >
+              <MapPin size={12} />
+              Branches
+            </button>
           </div>
+
+          {brandsOpen && (
+            <div
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                top: '100%',
+                background: 'var(--surface)',
+                borderBottom: '2px solid var(--caramel)',
+                boxShadow: 'var(--shadow-lg)',
+                zIndex: 60,
+                padding: '14px 0',
+              }}
+            >
+              <div className="container">
+                <div
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 700,
+                    color: 'var(--espresso-muted)',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                    marginBottom: 10,
+                  }}
+                >
+                  Filter Showroom Stock by Brand
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                  {QUICK_BRANDS.map((brand) => (
+                    <button
+                      key={brand}
+                      type="button"
+                      className="brand-pill"
+                      onClick={() => {
+                        onSelectBrand(brand);
+                        setBrandsOpen(false);
+                      }}
+                    >
+                      {brand}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="brand-pill"
+                    onClick={() => {
+                      onSelectBrand('All');
+                      setBrandsOpen(false);
+                    }}
+                  >
+                    Show All Brands
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </header>
     </>
