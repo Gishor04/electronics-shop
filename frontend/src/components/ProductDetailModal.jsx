@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   X,
-  ShoppingCart,
   ShieldCheck,
   Star,
   MapPin,
@@ -19,7 +18,6 @@ import { formatLKR, getDiscountPercent, getTierUnitPrice } from '../utils/format
 export default function ProductDetailModal({
   product,
   onClose,
-  onAddToCart,
   onBookNow,
   onOpenRfq,
 }) {
@@ -393,28 +391,16 @@ export default function ProductDetailModal({
                 </button>
                 <button
                   type="button"
-                  className="btn-primary-caramel"
+                  className="btn-outline-espresso"
                   onClick={() => {
-                    onAddToCart(product, quantity);
                     onClose();
+                    onOpenRfq(product);
                   }}
                 >
-                  <ShoppingCart size={16} />
-                  Add {quantity} to Cart
+                  <FileSpreadsheet size={16} />
+                  Request Bulk Quote (RFQ)
                 </button>
               </div>
-
-              <button
-                type="button"
-                className="btn-outline-espresso"
-                onClick={() => {
-                  onClose();
-                  onOpenRfq(product);
-                }}
-              >
-                <FileSpreadsheet size={16} />
-                Request Bulk Wholesale Quote (RFQ)
-              </button>
 
               {/* Singhagiri PDP Tabs: Specifications & Enquiry */}
               <div>

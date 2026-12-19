@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Scale, TrendingUp, ShoppingCart, Star, Trash2 } from 'lucide-react';
+import { X, Scale, TrendingUp, MessageCircle, Star, Trash2 } from 'lucide-react';
 import { formatLKR, getLowestTierPrice, getTierUnitPrice } from '../utils/format';
 
 export default function CompareProfitModal({
@@ -9,7 +9,7 @@ export default function CompareProfitModal({
   compareIds,
   onRemoveCompare,
   onAddCompare,
-  onAddToCart,
+  onBookNow,
 }) {
   const [dealerProductId, setDealerProductId] = useState('');
   const [dealerQty, setDealerQty] = useState(10);
@@ -180,11 +180,27 @@ export default function CompareProfitModal({
                     <td key={p._id}>
                       <button
                         type="button"
-                        className="btn-add-cart"
-                        style={{ width: '100%' }}
-                        onClick={() => onAddToCart(p, 1)}
+                        onClick={() => {
+                          onClose();
+                          onBookNow(p, 1);
+                        }}
+                        style={{
+                          width: '100%',
+                          background: '#16794B',
+                          color: '#FFFFFF',
+                          border: 'none',
+                          borderRadius: 999,
+                          padding: '8px 12px',
+                          fontSize: 12.5,
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 6,
+                        }}
                       >
-                        <ShoppingCart size={14} /> Add to Cart
+                        <MessageCircle size={14} /> Book Now
                       </button>
                     </td>
                   ))}
@@ -265,14 +281,26 @@ export default function CompareProfitModal({
 
               <button
                 type="button"
-                className="btn-primary-caramel"
                 onClick={() => {
-                  onAddToCart(profitProduct, dealerQty);
                   onClose();
+                  onBookNow(profitProduct, dealerQty);
+                }}
+                style={{
+                  background: '#16794B',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  borderRadius: 999,
+                  padding: '10px 18px',
+                  fontSize: 13.5,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 7,
                 }}
               >
-                <ShoppingCart size={15} />
-                Order Wholesale Lot ({dealerQty} × {profitProduct.brand}) at {formatLKR(wholesaleUnit)}/unit
+                <MessageCircle size={15} />
+                Book Wholesale Lot ({dealerQty} × {profitProduct.brand}) at {formatLKR(wholesaleUnit)}/unit
               </button>
             </div>
           )}

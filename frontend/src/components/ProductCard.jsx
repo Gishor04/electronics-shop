@@ -1,4 +1,4 @@
-import { ShoppingCart, Star, ShieldCheck, Heart, Scale, MessageCircle } from 'lucide-react';
+import { Star, ShieldCheck, Heart, Scale, MessageCircle, Eye } from 'lucide-react';
 import { formatLKR, getDiscountPercent, getLowestTierPrice } from '../utils/format';
 
 export default function ProductCard({
@@ -9,7 +9,6 @@ export default function ProductCard({
   onToggleSave,
   onToggleCompare,
   onOpenDetail,
-  onAddToCart,
   onBookNow,
 }) {
   const discount = getDiscountPercent(product);
@@ -138,12 +137,12 @@ export default function ProductCard({
 
           <button
             type="button"
-            className="btn-add-cart"
-            style={{ padding: '8px 12px', fontSize: 12.5 }}
-            onClick={() => onAddToCart(product, 1)}
+            className="btn-quote-icon"
+            style={{ padding: '8px 12px', fontSize: 12.5, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+            onClick={() => onOpenDetail(product)}
           >
-            <ShoppingCart size={14} />
-            Add to Cart
+            <Eye size={14} />
+            View Specs &amp; Details
           </button>
         </div>
       </article>
@@ -243,16 +242,7 @@ export default function ProductCard({
           <span>{product.soldCount} sold</span>
         </div>
 
-        <div className="product-actions" style={{ gridTemplateColumns: '1fr 1fr' }}>
-          <button
-            type="button"
-            className="btn-add-cart"
-            style={{ padding: '9px 10px', fontSize: 12.5 }}
-            onClick={() => onAddToCart(product, 1)}
-          >
-            <ShoppingCart size={14} />
-            Add Cart
-          </button>
+        <div className="product-actions" style={{ gridTemplateColumns: '1fr auto' }}>
           <button
             type="button"
             onClick={() => onBookNow(product, 1)}
@@ -261,18 +251,25 @@ export default function ProductCard({
               color: '#FFFFFF',
               border: 'none',
               borderRadius: 999,
-              padding: '9px 10px',
+              padding: '9px 12px',
               fontSize: 12.5,
               fontWeight: 700,
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 5,
+              gap: 6,
             }}
           >
             <MessageCircle size={14} />
             Book Now
+          </button>
+          <button
+            type="button"
+            className="btn-quote-icon"
+            onClick={() => onOpenDetail(product)}
+          >
+            Details
           </button>
         </div>
       </div>

@@ -1,36 +1,45 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Search,
-  ShoppingCart,
   ShieldCheck,
   MapPin,
   FileSpreadsheet,
   Heart,
-  User,
-  Shield,
-  LogOut,
-  Package,
   Palette,
-  Zap,
   ChevronDown,
-  Tag,
+  ChevronUp,
+  ChevronRight,
+  MessageCircle,
 } from 'lucide-react';
-import { formatLKR } from '../utils/format';
 
-const QUICK_BRANDS = [
-  'Samsung',
-  'Innovex',
-  'Hisense',
-  'Panasonic',
-  'LG',
-  'Abans',
-  'Singer',
-  'Candy',
-  'Orel',
-  'Konka',
-  'LMG',
-  'MX',
-];
+const SUB_TYPE_GROUPS = {
+  'LED & 4K Smart TVs': [
+    { label: '24" & 32" LED / Smart TVs', q: '32"' },
+    { label: '40" & 43" Full HD / 4K TVs', q: '43"' },
+    { label: '50" & 55" 4K UHD TVs', q: '55"' },
+    { label: '65", 75" & 85" Big Screens', q: '65"' },
+    { label: 'Google & Smart TVs', q: 'Smart' },
+  ],
+  'Washing Machines': [
+    { label: 'Front Load Fully Auto', q: 'Front' },
+    { label: 'Top Load Fully Auto', q: 'Top' },
+    { label: 'Semi Automatic Twin Tub', q: 'Semi' },
+    { label: 'Heavy Duty 10kg – 21kg', q: 'kg' },
+  ],
+  'Refrigerators & Mini Bars': [
+    { label: 'Inverter Double Door Fridges', q: 'Double' },
+    { label: 'Single Door Fridges', q: 'Single' },
+    { label: 'Compact Mini Bar Fridges', q: 'Mini' },
+    { label: 'Side-by-Side Flagship', q: 'Side-by-Side' },
+  ],
+  'Mega Combo Offers': [
+    { label: 'MX 32" LED TV 8-in-1 Combo', q: 'MX 32' },
+    { label: 'Samsung 32" Smart TV 7-in-1 Combo', q: 'Samsung 32' },
+    { label: 'Candy 10.5kg 6-in-1 Laundry Combo', q: 'Candy' },
+    { label: 'LMG 9kg 6-in-1 Laundry Combo', q: 'LMG' },
+    { label: 'Innovex DDN 240 5-in-1 Home Combo', q: 'DDN 240' },
+  ],
+};
 
 export default function Header({
   searchQuery,
@@ -39,78 +48,117 @@ export default function Header({
   selectedCategory,
   onSelectCategory,
   onSelectBrand,
-  categories,
-  cartCount,
-  cartTotal,
+  onQuickFilter,
+  categories = [],
+  brands = [],
+  menuProducts = [],
   savedCount,
   showSavedOnly,
   onToggleSavedOnly,
-  onOpenCart,
   onOpenRfq,
   onOpenBranches,
-  onJumpToHappyHours,
-  currentUser,
-  onOpenAuth,
-  onLogout,
-  onOpenMyOrders,
-  onOpenAdmin,
   theme,
   onChangeTheme,
 }) {
-  const [brandsOpen, setBrandsOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState(null); // 'categories' | 'brands' | null
+  const [hoveredCat, setHoveredCat] = useState('');
+  const navRef = useRef(null);
+
+  const categoryEntries = useMemo(() => {
+    const map = new Map();
+    for (const c of categories) {
+      map.set(c.name, { name: c.name, count: c.count, brandCounts: new Map(), totalItems: 0 });
+    }
+    for (const p of menuProducts) {
+      if (!map.has(p.category)) {
+        map.set(p.category, { name: p.category, count: 0, brandCounts: new Map(), totalItems: 0 });
+      }
+      const entry = map.get(p.category);
+      entry.totalItems += 1;
+      entry.brandCounts.set(p.brand, (entry.brandCounts.get(p.brand) || 0) + 1);
+    }
+    return Array.from(map.values()).map((entry) => ({
+      name: entry.name,
+      count: entry.totalItems || entry.count,
+      brands: Array.from(entry.brandCounts.entries())
+        .map(([brand, count]) => ({ brand, count }))
+        .sort((a, b) => b.count - a.count || a.brand.localeCompare(b.brand)),
+    }));
+  }, [categories, menuProducts]);
+
+  const effectiveCat =
+    categoryEntries.find((c) => c.name === hoveredCat)?.name ||
+    categoryEntries[0]?.name ||
+    '';
+  const activeCategoryObj = categoryEntries.find((c) => c.name === effectiveCat) || null;
+  const activeSubTypes = SUB_TYPE_GROUPS[effectiveCat] || [];
+
+  const allBrandEntries = useMemo(() => {
+    const map = new Map();
+    for (const b of brands) {
+      map.set(b, { brand: b, count: 0 });
+    }
+    for (const p of menuProducts) {
+      if (!map.has(p.brand)) {
+        map.set(p.brand, { brand: p.brand, count: 0 });
+      }
+      map.get(p.brand).count += 1;
+    }
+    return Array.from(map.values()).sort(
+      (a, b) => b.count - a.count || a.brand.localeCompare(b.brand)
+    );
+  }, [brands, menuProducts]);
+
+  useEffect(() => {
+    function handleOutside(e) {
+      if (navRef.current && !navRef.current.contains(e.target)) {
+        setOpenMenu(null);
+      }
+    }
+    function handleEsc(e) {
+      if (e.key === 'Escape') setOpenMenu(null);
+    }
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, []);
+
+  function openProductsInPage(category = 'All', brand = 'All', q = '') {
+    if (onQuickFilter) {
+      onQuickFilter({ category, brand, q });
+    } else {
+      onSelectCategory(category);
+      if (brand !== 'All') onSelectBrand(brand);
+    }
+    setOpenMenu(null);
+  }
 
   return (
     <>
-      {/* Top Utility & Branches Bar (Singhagiri Style) */}
+      {/* Top Utility Bar — All Items Grouped Left */}
       <div className="top-bar">
         <div className="container top-bar-inner">
-          <div className="top-bar-left" style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+          <div className="top-bar-left">
             <span className="top-bar-pill">
               <MapPin size={13} className="top-bar-accent" />
               <strong>Hotline:</strong> 021 222 3536 • WhatsApp: +94 78 859 0402
             </span>
-            <button
-              type="button"
-              onClick={onOpenBranches}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#FFFFFF',
-                fontSize: 12,
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                padding: 0,
-              }}
-            >
+
+            <button type="button" className="top-bar-link-btn" onClick={onOpenRfq}>
+              <ShieldCheck size={13} className="top-bar-accent" />
+              Corporate &amp; Wholesale Orders
+            </button>
+
+            <button type="button" className="top-bar-link-btn" onClick={onOpenBranches}>
               <MapPin size={12} className="top-bar-accent" />
               Branches &amp; Store Locator
             </button>
           </div>
 
           <div className="top-bar-right">
-            <button
-              type="button"
-              onClick={onOpenRfq}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#FFFFFF',
-                fontSize: 12,
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                padding: 0,
-              }}
-            >
-              <ShieldCheck size={13} className="top-bar-accent" />
-              Corporate &amp; Wholesale Orders
-            </button>
-
             <div className="theme-switcher" title="Switch Store Colour Theme">
               <Palette size={12} color="#F4B956" style={{ marginLeft: 4 }} />
               {[
@@ -131,8 +179,8 @@ export default function Header({
         </div>
       </div>
 
-      {/* Main Sticky Header */}
-      <header className="main-header">
+      {/* Main Sticky Full-Width Header */}
+      <header className="main-header" ref={navRef}>
         <div className="container">
           <div className="header-inner">
             <button
@@ -142,6 +190,7 @@ export default function Header({
                 onSelectCategory('All');
                 onSelectBrand('All');
                 onSearchChange('');
+                setOpenMenu(null);
               }}
             >
               <div className="brand-mark">
@@ -158,6 +207,7 @@ export default function Header({
               onSubmit={(e) => {
                 e.preventDefault();
                 onSearchSubmit();
+                setOpenMenu(null);
               }}
             >
               <select
@@ -166,8 +216,8 @@ export default function Header({
                 onChange={(e) => onSelectCategory(e.target.value)}
                 aria-label="Filter by category"
               >
-                <option value="All">Shop By Category</option>
-                {categories.map((cat) => (
+                <option value="All">All Categories</option>
+                {categoryEntries.map((cat) => (
                   <option key={cat.name} value={cat.name}>
                     {cat.name}
                   </option>
@@ -179,7 +229,7 @@ export default function Header({
                 <input
                   type="text"
                   className="search-input"
-                  placeholder="Search Samsung TVs, Innovex Fridges, LG Washers, Hisense..."
+                  placeholder="Search Samsung, Innovex, Hisense, Candy, LMG, MX..."
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
                 />
@@ -194,7 +244,7 @@ export default function Header({
             <div className="header-actions">
               <button type="button" className="header-btn" onClick={onOpenRfq}>
                 <FileSpreadsheet size={15} />
-                <span>RFQ</span>
+                <span>Bulk Quote</span>
               </button>
 
               <button
@@ -213,189 +263,216 @@ export default function Header({
                   fill={showSavedOnly ? 'var(--caramel)' : 'none'}
                   color={showSavedOnly ? 'var(--caramel)' : 'currentColor'}
                 />
+                <span>Saved</span>
                 {savedCount > 0 && <span className="badge-count">{savedCount}</span>}
               </button>
 
-              {/* Auth Buttons: Customer & Admin */}
-              {!currentUser ? (
-                <>
-                  <button
-                    type="button"
-                    className="header-btn"
-                    onClick={() => onOpenAuth('customer')}
-                  >
-                    <User size={15} />
-                    <span>Log In</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="header-btn admin-pill-btn"
-                    onClick={() => onOpenAuth('admin')}
-                  >
-                    <Shield size={15} />
-                    <span>Admin</span>
-                  </button>
-                </>
-              ) : (
-                <>
-                  {currentUser.role === 'admin' ? (
-                    <button
-                      type="button"
-                      className="header-btn admin-pill-btn"
-                      onClick={onOpenAdmin}
-                    >
-                      <Shield size={15} />
-                      <span>Admin Panel</span>
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="header-btn"
-                      onClick={onOpenMyOrders}
-                    >
-                      <Package size={15} />
-                      <span>{currentUser.name.split(' ')[0]}’s Orders</span>
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    className="header-btn"
-                    onClick={onLogout}
-                    title="Sign Out"
-                  >
-                    <LogOut size={15} />
-                    <span>Logout</span>
-                  </button>
-                </>
-              )}
-
-              <button type="button" className="header-btn cart-trigger-btn" onClick={onOpenCart}>
-                <ShoppingCart size={16} />
-                <span>{cartCount > 0 ? formatLKR(cartTotal) : 'Cart'}</span>
-                <span className="badge-count">{cartCount}</span>
-              </button>
+              <a
+                href={`https://wa.me/94788590402?text=${encodeURIComponent(
+                  'Hi YK Plaza Electronics, I would like to inquire about showroom products & offers.'
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="header-btn"
+                style={{
+                  background: '#16794B',
+                  color: '#FFFFFF',
+                  borderColor: '#16794B',
+                  textDecoration: 'none',
+                }}
+              >
+                <MessageCircle size={15} />
+                <span>WhatsApp</span>
+              </a>
             </div>
           </div>
         </div>
 
-        {/* Singhagiri-Inspired Primary Category & Brands Navigation Bar */}
-        <div className="sub-nav" style={{ position: 'relative' }}>
-          <div className="container sub-nav-inner" style={{ alignItems: 'center' }}>
+        {/* Full-Width Singhagiri-Style Blue Navigation Bar */}
+        <div
+          className="singha-nav-bar"
+          onMouseLeave={() => setOpenMenu(null)}
+        >
+          <div className="container singha-nav-inner">
             <button
               type="button"
-              className={`sub-nav-chip ${selectedCategory === 'All' ? 'active' : ''}`}
-              onClick={() => {
-                onSelectCategory('All');
-                setBrandsOpen(false);
-              }}
+              className={`singha-nav-item ${openMenu === 'categories' ? 'active' : ''}`}
+              onMouseEnter={() => setOpenMenu('categories')}
+              onClick={() => setOpenMenu((m) => (m === 'categories' ? null : 'categories'))}
             >
-              All Categories
+              <span>ALL CATEGORIES</span>
+              {openMenu === 'categories' ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
             </button>
 
-            {categories.map((cat) => (
+            <button
+              type="button"
+              className={`singha-nav-item ${openMenu === 'brands' ? 'active' : ''}`}
+              onMouseEnter={() => setOpenMenu('brands')}
+              onClick={() => setOpenMenu((m) => (m === 'brands' ? null : 'brands'))}
+            >
+              <span>BRANDS</span>
+              {openMenu === 'brands' ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            </button>
+
+            {categoryEntries.map((cat) => (
               <button
                 key={cat.name}
                 type="button"
-                className={`sub-nav-chip ${selectedCategory === cat.name ? 'active' : ''}`}
-                onClick={() => {
-                  onSelectCategory(cat.name);
-                  setBrandsOpen(false);
-                }}
+                className={`singha-nav-item ${selectedCategory === cat.name ? 'active' : ''}`}
+                onClick={() => openProductsInPage(cat.name, 'All', '')}
               >
-                {cat.name}
+                <span>{cat.name}</span>
               </button>
             ))}
-
-            <button
-              type="button"
-              className={`sub-nav-chip ${brandsOpen ? 'active' : ''}`}
-              onClick={() => setBrandsOpen((o) => !o)}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
-            >
-              <Tag size={12} />
-              Brands
-              <ChevronDown size={13} />
-            </button>
-
-            <button
-              type="button"
-              className="sub-nav-chip"
-              onClick={onJumpToHappyHours}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-                color: '#D91921',
-                fontWeight: 700,
-              }}
-            >
-              <Zap size={12} fill="#D91921" />
-              Red Offer Combos
-            </button>
-
-            <button
-              type="button"
-              className="sub-nav-chip"
-              onClick={onOpenBranches}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
-            >
-              <MapPin size={12} />
-              Branches
-            </button>
           </div>
 
-          {brandsOpen && (
-            <div
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                top: '100%',
-                background: 'var(--surface)',
-                borderBottom: '2px solid var(--caramel)',
-                boxShadow: 'var(--shadow-lg)',
-                zIndex: 60,
-                padding: '14px 0',
-              }}
-            >
+          {/* Clean Singhagiri-Style Category & Sub-Link Dropdown (Products Load Below on Page) */}
+          {openMenu === 'categories' && (
+            <div className="singha-dropdown-wrap">
               <div className="container">
-                <div
-                  style={{
-                    fontSize: 12,
-                    fontWeight: 700,
-                    color: 'var(--espresso-muted)',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em',
-                    marginBottom: 10,
-                  }}
-                >
-                  Filter Showroom Stock by Brand
+                <div className="singha-dropdown-box">
+                  {/* Left: Your 4 Real Categories */}
+                  <div className="singha-cat-list">
+                    {categoryEntries.map((cat) => {
+                      const isActive = effectiveCat === cat.name;
+                      return (
+                        <button
+                          key={cat.name}
+                          type="button"
+                          className={`singha-cat-row ${isActive ? 'active' : ''}`}
+                          onMouseEnter={() => setHoveredCat(cat.name)}
+                          onClick={() => openProductsInPage(cat.name, 'All', '')}
+                        >
+                          <span
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: 8,
+                            }}
+                          >
+                            <span>{cat.name}</span>
+                            <span
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 4,
+                                fontSize: 11.5,
+                                opacity: 0.78,
+                              }}
+                            >
+                              ({cat.count})
+                              <ChevronRight size={13} />
+                            </span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Right: Clean Sub-Links & Brands Only (Clicking Any Item Opens Products Below on Page) */}
+                  <div className="singha-sub-panel">
+                    {activeCategoryObj && (
+                      <div className="singha-sub-columns" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+                        {/* Column 1: Category Overview & Sizes/Types */}
+                        <div className="singha-sub-group">
+                          <button
+                            type="button"
+                            className="singha-sub-heading-btn"
+                            onClick={() => openProductsInPage(activeCategoryObj.name, 'All', '')}
+                          >
+                            All {activeCategoryObj.name} ({activeCategoryObj.count})
+                          </button>
+                          <div className="singha-sub-links">
+                            {activeSubTypes.map((sub) => (
+                              <button
+                                key={sub.label}
+                                type="button"
+                                className="singha-sub-link"
+                                onClick={() =>
+                                  openProductsInPage(activeCategoryObj.name, 'All', sub.q)
+                                }
+                              >
+                                {sub.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Column 2: Brands Inside This Category */}
+                        <div className="singha-sub-group">
+                          <div className="singha-sub-heading-btn" style={{ cursor: 'default' }}>
+                            Brands in {activeCategoryObj.name}
+                          </div>
+                          <div
+                            className="singha-sub-links"
+                            style={{
+                              display: 'grid',
+                              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                              gap: '6px 14px',
+                            }}
+                          >
+                            {activeCategoryObj.brands.map((b) => (
+                              <button
+                                key={b.brand}
+                                type="button"
+                                className="singha-sub-link"
+                                onClick={() =>
+                                  openProductsInPage(activeCategoryObj.name, b.brand, '')
+                                }
+                              >
+                                {b.brand} ({b.count})
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                  {QUICK_BRANDS.map((brand) => (
-                    <button
-                      key={brand}
-                      type="button"
-                      className="brand-pill"
-                      onClick={() => {
-                        onSelectBrand(brand);
-                        setBrandsOpen(false);
-                      }}
-                    >
-                      {brand}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    className="brand-pill"
-                    onClick={() => {
-                      onSelectBrand('All');
-                      setBrandsOpen(false);
+              </div>
+            </div>
+          )}
+
+          {/* Clean Brands Dropdown (Clicking Any Brand Opens Products Below on Page) */}
+          {openMenu === 'brands' && (
+            <div className="singha-dropdown-wrap">
+              <div className="container">
+                <div className="singha-brands-box">
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: 12,
+                      flexWrap: 'wrap',
+                      gap: 8,
                     }}
                   >
-                    Show All Brands
-                  </button>
+                    <strong style={{ fontSize: 14, color: '#0B1A36' }}>
+                      Select a Brand to View Products Below
+                    </strong>
+                    <button
+                      type="button"
+                      className="brand-pill active"
+                      onClick={() => openProductsInPage('All', 'All', '')}
+                    >
+                      View All Brands
+                    </button>
+                  </div>
+
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    {allBrandEntries.map((entry) => (
+                      <button
+                        key={entry.brand}
+                        type="button"
+                        className="brand-logo-tile"
+                        onClick={() => openProductsInPage('All', entry.brand, '')}
+                      >
+                        {entry.brand} ({entry.count})
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>

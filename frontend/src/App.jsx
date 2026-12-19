@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Zap,
   ShieldCheck,
   MapPin,
   PhoneCall,
@@ -26,40 +25,29 @@ import Header from './components/Header';
 import HeroMarketplace from './components/HeroMarketplace';
 import ProductCard from './components/ProductCard';
 import ProductDetailModal from './components/ProductDetailModal';
-import CartDrawer from './components/CartDrawer';
 import CheckoutModal from './components/CheckoutModal';
 import RfqModal from './components/RfqModal';
-import AuthModal from './components/AuthModal';
-import AdminDashboardModal from './components/AdminDashboardModal';
-import MyOrdersModal from './components/MyOrdersModal';
 import PowerCalculatorModal from './components/PowerCalculatorModal';
 import CompareProfitModal from './components/CompareProfitModal';
 import WarrantyVaultModal from './components/WarrantyVaultModal';
 import StoreLocatorModal from './components/StoreLocatorModal';
 import FloatingWhatsAppWidget from './components/FloatingWhatsAppWidget';
 import { api } from './services/api';
-import { formatLKR, getDiscountPercent, getTierUnitPrice } from './utils/format';
+import { getDiscountPercent } from './utils/format';
 
 export default function App() {
   const [products, setProducts] = useState([]);
-  const [flashDeals, setFlashDeals] = useState([]);
+  const [menuProducts, setMenuProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
   const [loading, setLoading] = useState(true);
   const [apiError, setApiError] = useState('');
-  const [paymentMode, setPaymentMode] = useState('design_preview');
 
   // Theme ('vibrant' | 'midnight')
   const [theme, setTheme] = useState(() => {
     const saved = localStorage.getItem('ykp_theme');
     return saved === 'midnight' ? 'midnight' : 'vibrant';
   });
-
-  // Auth
-  const [currentUser, setCurrentUser] = useState(null);
-  const [authModal, setAuthModal] = useState({ open: false, portal: 'customer' });
-  const [adminOpen, setAdminOpen] = useState(false);
-  const [myOrdersOpen, setMyOrdersOpen] = useState(false);
 
   // Filters (Alibaba + Singhagiri Retail Filters)
   const [searchQuery, setSearchQuery] = useState('');
@@ -77,15 +65,9 @@ export default function App() {
   const [perPage, setPerPage] = useState(24);
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [showAllCatalog, setShowAllCatalog] = useState(false);
 
-  // Cart & Saved (persisted)
-  const [cart, setCart] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('ykp_cart') || '[]');
-    } catch {
-      return [];
-    }
-  });
+  // Saved Wishlist (persisted)
   const [savedIds, setSavedIds] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('ykp_saved') || '[]');
@@ -94,9 +76,8 @@ export default function App() {
     }
   });
 
-  // Modals / Drawers
+  // Modals
   const [detailProduct, setDetailProduct] = useState(null);
-  const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [quickBookItems, setQuickBookItems] = useState(null);
   const [rfqState, setRfqState] = useState({ open: false, product: null });
@@ -107,17 +88,12 @@ export default function App() {
   const [compareIds, setCompareIds] = useState([]);
   const [toast, setToast] = useState('');
 
-  const flashRef = useRef(null);
   const catalogRef = useRef(null);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('ykp_theme', theme);
   }, [theme]);
-
-  useEffect(() => {
-    localStorage.setItem('ykp_cart', JSON.stringify(cart));
-  }, [cart]);
 
   useEffect(() => {
     localStorage.setItem('ykp_saved', JSON.stringify(savedIds));
@@ -130,36 +106,14 @@ export default function App() {
     }, 3200);
   }
 
-  // Restore session silently in background if token exists (never blocks public storefront)
-  useEffect(() => {
-    const token = localStorage.getItem('ykp_token');
-    if (!token) {
-      return;
-    }
-    api
-      .getMe()
-      .then((res) => {
-        setCurrentUser(res.user);
-        if (res.user?.role === 'admin') {
-          setAdminOpen(true);
-        }
-      })
-      .catch(() => {
-        localStorage.removeItem('ykp_token');
-        setCurrentUser(null);
-      });
-  }, []);
-
   const loadMeta = useCallback(async () => {
     try {
-      const [healthRes, catRes, flashRes] = await Promise.all([
-        api.getHealth(),
+      const [catRes, allRes] = await Promise.all([
         api.getCategories(),
-        api.getProducts({ category: 'Mega Combo Offers', limit: 5 }),
+        api.getProducts({ limit: 120 }),
       ]);
-      setPaymentMode(healthRes?.paymentGateway?.mode || 'design_preview');
       setCategories(catRes.categories || []);
-      setFlashDeals(flashRes.products || []);
+      setMenuProducts(allRes.products || []);
     } catch (err) {
       setApiError(err.message || 'Unable to connect to YK Plaza server.');
     }
@@ -242,6 +196,13 @@ export default function App() {
     return visibleProducts.slice(start, start + perPage);
   }, [visibleProducts, perPage, safePage]);
 
+  const hasActiveSelection =
+    showAllCatalog ||
+    selectedCategory !== 'All' ||
+    selectedBrand !== 'All' ||
+    Boolean(appliedSearch.trim()) ||
+    showSavedOnly;
+
   function clearAllFilters() {
     setSearchQuery('');
     setAppliedSearch('');
@@ -254,48 +215,12 @@ export default function App() {
     setMinDiscount(0);
     setSortBy('popular');
     setCurrentPage(1);
-  }
-
-  const cartSummary = useMemo(() => {
-    let count = 0;
-    let total = 0;
-    for (const item of cart) {
-      count += item.quantity;
-      total += getTierUnitPrice(item.product, item.quantity) * item.quantity;
-    }
-    return { count, total };
-  }, [cart]);
-
-  function handleAddToCart(product, qty = 1) {
-    setCart((prev) => {
-      const existing = prev.find((i) => i.product._id === product._id);
-      if (existing) {
-        return prev.map((i) =>
-          i.product._id === product._id ? { ...i, quantity: i.quantity + qty } : i
-        );
-      }
-      return [...prev, { product, quantity: qty }];
-    });
-    showToast(`Added ${qty} × ${product.brand} to cart`);
+    setShowAllCatalog(false);
   }
 
   function handleBookNow(product, quantity = 1) {
     setQuickBookItems([{ product, quantity: Math.max(1, Number(quantity) || 1) }]);
     setCheckoutOpen(true);
-  }
-
-  function handleUpdateQty(productId, nextQty) {
-    if (nextQty <= 0) {
-      handleRemoveItem(productId);
-      return;
-    }
-    setCart((prev) =>
-      prev.map((i) => (i.product._id === productId ? { ...i, quantity: nextQty } : i))
-    );
-  }
-
-  function handleRemoveItem(productId) {
-    setCart((prev) => prev.filter((i) => i.product._id !== productId));
   }
 
   function handleToggleSave(productId) {
@@ -325,14 +250,6 @@ export default function App() {
     }
   }
 
-  function handleLogout() {
-    localStorage.removeItem('ykp_token');
-    setCurrentUser(null);
-    setAdminOpen(false);
-    setMyOrdersOpen(false);
-    showToast('Signed out');
-  }
-
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header
@@ -349,38 +266,35 @@ export default function App() {
           setShowSavedOnly(false);
           catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }}
+        onQuickFilter={({ category, brand, q }) => {
+          setSelectedCategory(category || 'All');
+          setSelectedBrand(brand || 'All');
+          setSearchQuery(q || '');
+          setAppliedSearch(q || '');
+          setShowSavedOnly(false);
+          catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
         categories={categories}
-        cartCount={cartSummary.count}
-        cartTotal={cartSummary.total}
+        brands={brands}
+        menuProducts={menuProducts}
         savedCount={savedIds.length}
         showSavedOnly={showSavedOnly}
         onToggleSavedOnly={() => setShowSavedOnly((s) => !s)}
-        onOpenCart={() => setCartOpen(true)}
+        onOpenProduct={(p) => setDetailProduct(p)}
+        onBookProduct={handleBookNow}
         onOpenRfq={() => setRfqState({ open: true, product: null })}
         onOpenBranches={() => setStoreLocatorOpen(true)}
-        onJumpToHappyHours={() =>
-          flashRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        }
-        currentUser={currentUser}
-        onOpenAuth={(portal) => setAuthModal({ open: true, portal })}
-        onLogout={handleLogout}
-        onOpenMyOrders={() => setMyOrdersOpen(true)}
-        onOpenAdmin={() => setAdminOpen(true)}
         theme={theme}
         onChangeTheme={setTheme}
       />
 
       <main style={{ flex: 1 }}>
         <HeroMarketplace
-          categories={categories}
-          selectedCategory={selectedCategory}
-          onSelectCategory={handleSelectCategory}
-          onJumpToFlashDeals={() =>
-            flashRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-          }
-          onJumpToCatalog={() =>
-            catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-          }
+          onJumpToFlashDeals={() => handleSelectCategory('Mega Combo Offers')}
+          onJumpToCatalog={() => {
+            setShowAllCatalog(true);
+            catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
           onOpenRfq={() => setRfqState({ open: true, product: null })}
         />
 
@@ -457,171 +371,11 @@ export default function App() {
           </div>
         </section>
 
-        {/* Featured Brands Strip (Singhagiri Style) */}
-        {brands.length > 0 && (
-          <section className="brands-carousel-section">
+        {/* Main Product Marketplace Catalog (Shown Once Category / Brand / Search Selected From Header) */}
+        <div ref={catalogRef}>
+        {hasActiveSelection && (
+          <section className="catalog-section">
             <div className="container">
-              <div className="brands-strip-card">
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 12,
-                    marginBottom: 8,
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <strong style={{ fontSize: 13.5, color: 'var(--espresso)' }}>
-                    Featured Authorized Brands
-                  </strong>
-                  <span style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
-                    Click any brand to filter live showroom stock
-                  </span>
-                </div>
-                <div className="brands-strip">
-                  <button
-                    type="button"
-                    className={`brand-logo-tile ${selectedBrand === 'All' ? 'active' : ''}`}
-                    onClick={() => setSelectedBrand('All')}
-                  >
-                    All Brands
-                  </button>
-                  {brands.map((brand) => (
-                    <button
-                      key={brand}
-                      type="button"
-                      className={`brand-logo-tile ${selectedBrand === brand ? 'active' : ''}`}
-                      onClick={() => {
-                        setSelectedBrand(brand);
-                        catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                      }}
-                    >
-                      {brand}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* YK Plaza Mega Combo Offers (Red Mark Specials) */}
-        {flashDeals.length > 0 && (
-          <section className="flash-section" ref={flashRef}>
-            <div className="container">
-              <div className="flash-wrapper">
-                <div className="section-header" style={{ marginBottom: 14 }}>
-                  <div>
-                    <h2
-                      className="section-title"
-                      style={{ display: 'flex', alignItems: 'center', gap: 8 }}
-                    >
-                      <Zap size={22} color="var(--caramel)" fill="var(--caramel)" />
-                      YK Plaza Mega Combo Offers (Red Mark Specials)
-                    </h2>
-                    <p className="section-sub">
-                      Complete TV, Washing Machine &amp; Fridge home bundles at unbeatable showroom prices
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn-outline-espresso"
-                    style={{ width: 'auto', padding: '7px 16px' }}
-                    onClick={() => {
-                      setSelectedCategory('All');
-                      setSelectedBrand('All');
-                      catalogRef.current?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                  >
-                    View Full Catalog
-                  </button>
-                </div>
-
-                <div className="flash-grid">
-                  {flashDeals.map((item) => {
-                    const off = getDiscountPercent(item);
-                    return (
-                      <div
-                        key={item._id}
-                        className="flash-card"
-                        onClick={() => setDetailProduct(item)}
-                      >
-                        <div className="flash-img-box">
-                          {off > 0 && <span className="discount-tag">OFFER -{off}%</span>}
-                          <img src={item.images?.[0]} alt={item.title} />
-                        </div>
-                        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--caramel)' }}>
-                          {item.brand}
-                        </div>
-                        <div
-                          style={{
-                            fontWeight: 700,
-                            fontSize: 13,
-                            lineHeight: 1.3,
-                            display: '-webkit-box',
-                            WebkitLineClamp: 2,
-                            WebkitBoxOrient: 'vertical',
-                            overflow: 'hidden',
-                            minHeight: 34,
-                          }}
-                        >
-                          {item.title}
-                        </div>
-                        <div style={{ marginTop: 'auto' }}>
-                          <div style={{ fontSize: 15.5, fontWeight: 800 }}>
-                            {formatLKR(item.price)}
-                          </div>
-                          {item.originalPrice > item.price && (
-                            <div
-                              style={{
-                                fontSize: 11.5,
-                                color: 'var(--espresso-muted)',
-                                textDecoration: 'line-through',
-                              }}
-                            >
-                              {formatLKR(item.originalPrice)}
-                            </div>
-                          )}
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleBookNow(item, 1);
-                            }}
-                            style={{
-                              width: '100%',
-                              marginTop: 8,
-                              padding: '7px 10px',
-                              borderRadius: 999,
-                              border: 'none',
-                              background: '#16794B',
-                              color: '#FFFFFF',
-                              fontWeight: 700,
-                              fontSize: 12,
-                              cursor: 'pointer',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              gap: 5,
-                            }}
-                          >
-                            <MessageCircle size={13} />
-                            Book Combo
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* Main Product Marketplace Catalog (Singhagiri Filter Sidebar + Grid/List + Pagination) */}
-        <section className="catalog-section" ref={catalogRef}>
-          <div className="container">
             <div className="section-header">
               <div>
                 <h2 className="section-title">
@@ -786,60 +540,6 @@ export default function App() {
                     </label>
                   ))}
                 </div>
-
-                {/* Categories */}
-                <div>
-                  <h4 className="filter-group-title">Categories</h4>
-                  <label className="filter-check-row">
-                    <input
-                      type="radio"
-                      name="cat-filter"
-                      checked={selectedCategory === 'All'}
-                      onChange={() => setSelectedCategory('All')}
-                    />
-                    <span>All Categories</span>
-                  </label>
-                  {categories.map((c) => (
-                    <label key={c.name} className="filter-check-row">
-                      <input
-                        type="radio"
-                        name="cat-filter"
-                        checked={selectedCategory === c.name}
-                        onChange={() => setSelectedCategory(c.name)}
-                      />
-                      <span>
-                        {c.name} ({c.count})
-                      </span>
-                    </label>
-                  ))}
-                </div>
-
-                {/* Brands */}
-                <div>
-                  <h4 className="filter-group-title">Brands</h4>
-                  <div style={{ maxHeight: 200, overflowY: 'auto', paddingRight: 4 }}>
-                    <label className="filter-check-row">
-                      <input
-                        type="radio"
-                        name="brand-filter"
-                        checked={selectedBrand === 'All'}
-                        onChange={() => setSelectedBrand('All')}
-                      />
-                      <span>All Brands</span>
-                    </label>
-                    {brands.map((b) => (
-                      <label key={b} className="filter-check-row">
-                        <input
-                          type="radio"
-                          name="brand-filter"
-                          checked={selectedBrand === b}
-                          onChange={() => setSelectedBrand(b)}
-                        />
-                        <span>{b}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
               </aside>
 
               {/* Right Catalog Listing */}
@@ -889,7 +589,6 @@ export default function App() {
                           onToggleSave={handleToggleSave}
                           onToggleCompare={handleToggleCompare}
                           onOpenDetail={(p) => setDetailProduct(p)}
-                          onAddToCart={handleAddToCart}
                           onBookNow={handleBookNow}
                         />
                       ))}
@@ -933,6 +632,8 @@ export default function App() {
             </div>
           </div>
         </section>
+        )}
+        </div>
 
         {/* Authentic Storefront Trust Showcase */}
         <section className="showroom-section">
@@ -1140,7 +841,7 @@ export default function App() {
               <div style={{ display: 'grid', gap: 6, fontSize: 13 }}>
                 <span>Wholesale Tier Discounts</span>
                 <span>Bulk Quote Requests (RFQ)</span>
-                <span>Customer &amp; Admin Portals</span>
+                <span>Store Locator &amp; Warranty Vault</span>
                 <span>Direct WhatsApp Orders (+94 78 859 0402)</span>
               </div>
             </div>
@@ -1192,47 +893,30 @@ export default function App() {
 
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} YK Plaza Electronics. All rights reserved.</span>
-            <span>Customer &amp; Admin Auth • Direct WhatsApp Ordering (+94 78 859 0402)</span>
+            <span>Jaffna • Chavakachcheri • Nelliyadi • Direct WhatsApp Booking (+94 78 859 0402)</span>
           </div>
         </div>
       </footer>
 
-      {/* Modals & Drawers */}
+      {/* Modals */}
       <ProductDetailModal
         product={detailProduct}
         onClose={() => setDetailProduct(null)}
-        onAddToCart={handleAddToCart}
         onBookNow={handleBookNow}
         onOpenRfq={(p) => setRfqState({ open: true, product: p })}
       />
 
-      <CartDrawer
-        isOpen={cartOpen}
-        onClose={() => setCartOpen(false)}
-        cartItems={cart}
-        onUpdateQty={handleUpdateQty}
-        onRemoveItem={handleRemoveItem}
-        onProceedCheckout={() => {
-          setQuickBookItems(null);
-          setCartOpen(false);
-          setCheckoutOpen(true);
-        }}
-      />
-
       <CheckoutModal
-        key={currentUser?.id || 'guest'}
+        key="guest-whatsapp-booking"
         isOpen={checkoutOpen}
         onClose={() => {
           setCheckoutOpen(false);
           setQuickBookItems(null);
         }}
-        cartItems={quickBookItems && quickBookItems.length > 0 ? quickBookItems : cart}
-        isQuickBook={Boolean(quickBookItems && quickBookItems.length > 0)}
-        currentUser={currentUser}
-        onOrderComplete={(wasQuickBook) => {
-          if (!wasQuickBook) {
-            setCart([]);
-          }
+        cartItems={quickBookItems || []}
+        isQuickBook
+        currentUser={null}
+        onOrderComplete={() => {
           showToast('Booking saved! Sending details with your name to WhatsApp (+94 78 859 0402).');
         }}
       />
@@ -1244,41 +928,11 @@ export default function App() {
         initialProduct={rfqState.product}
       />
 
-      <AuthModal
-        key={authModal.portal}
-        isOpen={authModal.open}
-        initialPortal={authModal.portal}
-        onClose={() => setAuthModal({ open: false, portal: 'customer' })}
-        onAuthSuccess={(user) => {
-          setCurrentUser(user);
-          showToast(`Welcome, ${user.name} (${user.role})`);
-          if (user.role === 'admin') {
-            setAdminOpen(true);
-          }
-        }}
-      />
-
-      <AdminDashboardModal
-        isOpen={adminOpen && currentUser?.role === 'admin'}
-        onClose={() => setAdminOpen(false)}
-        products={products}
-        onProductsChanged={() => {
-          loadCatalog();
-          loadMeta();
-        }}
-      />
-
-      <MyOrdersModal
-        isOpen={myOrdersOpen}
-        onClose={() => setMyOrdersOpen(false)}
-        user={currentUser}
-      />
-
       <PowerCalculatorModal
         isOpen={powerCalcOpen}
         onClose={() => setPowerCalcOpen(false)}
         products={products}
-        onAddToCart={handleAddToCart}
+        onBookNow={handleBookNow}
       />
 
       <CompareProfitModal
@@ -1288,15 +942,15 @@ export default function App() {
         compareIds={compareIds}
         onAddCompare={(id) => handleToggleCompare(id)}
         onRemoveCompare={(id) => setCompareIds((prev) => prev.filter((x) => x !== id))}
-        onAddToCart={handleAddToCart}
+        onBookNow={handleBookNow}
       />
 
       <WarrantyVaultModal
-        key={currentUser?.id || 'warranty'}
+        key="public-warranty"
         isOpen={warrantyOpen}
         onClose={() => setWarrantyOpen(false)}
         products={products}
-        currentUser={currentUser}
+        currentUser={null}
       />
 
       <StoreLocatorModal
@@ -1305,7 +959,7 @@ export default function App() {
       />
 
       <FloatingWhatsAppWidget
-        currentUser={currentUser}
+        currentUser={null}
         hasCompareTray={compareIds.length > 0}
       />
 

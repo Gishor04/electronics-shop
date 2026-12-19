@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { X, Zap, Sun, ShoppingCart, BatteryCharging, Gauge, Plus, Minus } from 'lucide-react';
+import { X, Zap, Sun, MessageCircle, BatteryCharging, Gauge, Plus, Minus } from 'lucide-react';
 import { formatLKR } from '../utils/format';
 
 const APPLIANCE_PRESETS = [
@@ -12,7 +12,7 @@ const APPLIANCE_PRESETS = [
   { id: 'cctv', name: 'Dahua 4-Ch CCTV Security Kit', watts: 45, surge: 60, defaultQty: 1, hoursPerDay: 24 },
 ];
 
-export default function PowerCalculatorModal({ isOpen, onClose, products, onAddToCart }) {
+export default function PowerCalculatorModal({ isOpen, onClose, products, onBookNow }) {
   const [counts, setCounts] = useState(() =>
     Object.fromEntries(APPLIANCE_PRESETS.map((p) => [p.id, p.defaultQty]))
   );
@@ -252,16 +252,29 @@ export default function PowerCalculatorModal({ isOpen, onClose, products, onAddT
                   </div>
                   <button
                     type="button"
-                    className="btn-primary-caramel"
-                    style={{ width: '100%' }}
+                    style={{
+                      width: '100%',
+                      background: '#16794B',
+                      color: '#FFFFFF',
+                      border: 'none',
+                      borderRadius: 999,
+                      padding: '10px 16px',
+                      fontSize: 13.5,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 7,
+                    }}
                     onClick={() => {
-                      onAddToCart(solarKit, 1);
                       onClose();
+                      onBookNow(solarKit, 1);
                     }}
                   >
                     <BatteryCharging size={16} />
-                    <ShoppingCart size={15} />
-                    Add Matched Solar Kit to Cart
+                    <MessageCircle size={15} />
+                    Book Matched Kit via WhatsApp
                   </button>
                 </div>
               )}

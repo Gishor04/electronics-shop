@@ -2,27 +2,12 @@ import {
   ChevronRight,
   ShieldCheck,
   Truck,
-  Sparkles,
   FileSpreadsheet,
   MessageCircle,
-  Layers,
-  Tv,
-  Cpu,
-  Snowflake,
   Award,
 } from 'lucide-react';
 
-const CATEGORY_ICONS = {
-  'Mega Combo Offers': Sparkles,
-  'LED & 4K Smart TVs': Tv,
-  'Washing Machines': Cpu,
-  'Refrigerators & Mini Bars': Snowflake,
-};
-
 export default function HeroMarketplace({
-  categories,
-  selectedCategory,
-  onSelectCategory,
   onJumpToFlashDeals,
   onJumpToCatalog,
   onOpenRfq,
@@ -31,43 +16,7 @@ export default function HeroMarketplace({
     <section className="hero-section">
       <div className="container">
         <div className="hero-grid">
-          {/* Left Category Sidebar (Alibaba Style) */}
-          <aside className="panel-card category-sidebar">
-            <h2 className="sidebar-heading">Source by Category</h2>
-            <div className="cat-list">
-              <button
-                type="button"
-                className={`cat-item-btn ${selectedCategory === 'All' ? 'active' : ''}`}
-                onClick={() => onSelectCategory('All')}
-              >
-                <span className="cat-item-left">
-                  <Layers size={15} color="var(--caramel)" />
-                  All Categories
-                </span>
-                <ChevronRight size={14} color="var(--espresso-muted)" />
-              </button>
-
-              {categories.map((cat) => {
-                const Icon = CATEGORY_ICONS[cat.name] || Cpu;
-                return (
-                  <button
-                    key={cat.name}
-                    type="button"
-                    className={`cat-item-btn ${selectedCategory === cat.name ? 'active' : ''}`}
-                    onClick={() => onSelectCategory(cat.name)}
-                  >
-                    <span className="cat-item-left">
-                      <Icon size={15} color="var(--caramel)" />
-                      <span>{cat.name}</span>
-                    </span>
-                    <span className="cat-count">{cat.count}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </aside>
-
-          {/* Center Hero Banner (YK Plaza Flagship + Alibaba Layout) */}
+          {/* Main Hero Banner (Full-Width YK Plaza Flagship) */}
           <div className="hero-banner">
             <img
               src="/images/yk-plaza-storefront.jpg"
