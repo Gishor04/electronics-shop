@@ -1,6 +1,8 @@
 import express from 'express';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
+import { isDbConnected } from '../db.js';
+import { memoryStore } from '../utils/memoryStore.js';
 import { createPaymentSession, getPaymentGatewayStatus } from '../services/paymentGateway.js';
 import { optionalAuth, requireAdmin, requireAuth } from '../utils/auth.js';
 
@@ -29,6 +31,12 @@ router.get('/payment-status', (req, res) => {
 // GET /api/orders/my - Logged-in Customer's own orders
 router.get('/my', requireAuth, async (req, res) => {
   try {
+    if (!isDbConnected()) {
+      const orders = memoryStore.orders
+        .filter((o) => o.userId === req.user.id)
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      return res.json({ orders });
+    }
     const orders = await Order.find({ userId: req.user.id }).sort({ createdAt: -1 }).lean();
     res.json({ orders });
   } catch (err) {
@@ -39,6 +47,9 @@ router.get('/my', requireAuth, async (req, res) => {
 // GET /api/orders - Admin: list all customer orders
 router.get('/', requireAuth, requireAdmin, async (req, res) => {
   try {
+    if (!isDbConnected()) {
+      return res.json({ orders: [...memoryStore.orders].reverse() });
+    }
     const orders = await Order.find().sort({ createdAt: -1 }).limit(100).lean();
     res.json({ orders });
   } catch (err) {
@@ -50,6 +61,14 @@ router.get('/', requireAuth, requireAdmin, async (req, res) => {
 router.patch('/:id/status', requireAuth, requireAdmin, async (req, res) => {
   try {
     const { status, paymentStatus } = req.body;
+    if (!isDbConnected()) {
+      const order = memoryStore.orders.find((o) => o._id === req.params.id);
+      if (!order) return res.status(404).json({ message: 'Order not found' });
+      if (status) order.status = status;
+      if (paymentStatus) order.payment.status = paymentStatus;
+      return res.json({ order });
+    }
+
     const update = {};
     if (status) update.status = status;
     if (paymentStatus) update['payment.status'] = paymentStatus;
@@ -65,10 +84,28 @@ router.patch('/:id/status', requireAuth, requireAdmin, async (req, res) => {
 // POST /api/orders - Create order and generate payment preview / gateway session
 router.post('/', optionalAuth, async (req, res) => {
   try {
-    const { customer, items, paymentMethod = 'card_gateway', cardLast4 = '', returnUrl, cancelUrl } =
+    const { customer, items, paymentMethod = 'whatsapp_order', cardLast4 = '', returnUrl, cancelUrl } =
       req.body;
 
-    if (!customer || !customer.fullName || !customer.phone || !customer.address || !customer.city) {
+    const normalizedCustomer = customer
+      ? {
+          ...customer,
+          address:
+            customer.address?.trim() ||
+            (customer.deliveryType === 'showroom_pickup'
+              ? 'Showroom Pickup — 39, Stanley Road, Jaffna'
+              : ''),
+          city: customer.city?.trim() || (customer.deliveryType === 'showroom_pickup' ? 'Jaffna' : ''),
+        }
+      : null;
+
+    if (
+      !normalizedCustomer ||
+      !normalizedCustomer.fullName ||
+      !normalizedCustomer.phone ||
+      !normalizedCustomer.address ||
+      !normalizedCustomer.city
+    ) {
       return res
         .status(400)
         .json({ message: 'Please complete your name, phone, address, and city.' });
@@ -79,7 +116,10 @@ router.post('/', optionalAuth, async (req, res) => {
     }
 
     const productIds = items.map((i) => i.productId);
-    const dbProducts = await Product.find({ _id: { $in: productIds } }).lean();
+    const dbProducts = isDbConnected()
+      ? await Product.find({ _id: { $in: productIds } }).lean()
+      : memoryStore.products.filter((p) => productIds.includes(p._id));
+
     const productMap = new Map(dbProducts.map((p) => [String(p._id), p]));
 
     let subtotal = 0;
@@ -110,16 +150,17 @@ router.post('/', optionalAuth, async (req, res) => {
     }
 
     const bulkSavings = Math.max(0, retailTotal - subtotal);
-    const shippingFee = customer.deliveryType === 'showroom_pickup' || subtotal >= 75000 ? 0 : 1250;
+    const shippingFee =
+      normalizedCustomer.deliveryType === 'showroom_pickup' || subtotal >= 75000 ? 0 : 1250;
     const total = subtotal + shippingFee;
 
     const orderNumber = `YKP-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;
-
     const gatewayStatus = getPaymentGatewayStatus();
-    const order = new Order({
+
+    const orderData = {
       userId: req.user?.id || null,
       orderNumber,
-      customer,
+      customer: normalizedCustomer,
       items: orderItems,
       pricing: {
         subtotal,
@@ -130,30 +171,37 @@ router.post('/', optionalAuth, async (req, res) => {
       },
       payment: {
         method: paymentMethod,
-        status: gatewayStatus.configured ? 'pending_gateway' : 'design_preview',
+        status: paymentMethod === 'whatsapp_order' ? 'whatsapp_sent' : 'design_preview',
         gatewayConfigured: gatewayStatus.configured,
         cardLast4,
-        note: gatewayStatus.configured
-          ? 'Redirecting to configured payment gateway.'
-          : 'UI Design Preview — Ready for your Payment API URL in backend/.env',
+        note:
+          paymentMethod === 'whatsapp_order'
+            ? 'Direct WhatsApp order sent to +94 78 859 0402.'
+            : 'Order placed.',
       },
       status: 'placed',
-    });
+    };
 
     const paymentSession = await createPaymentSession({
-      order,
+      order: orderData,
       paymentMethod,
       returnUrl,
       cancelUrl,
     });
+    orderData.payment.gatewayReference = paymentSession.gatewayReference;
 
-    order.payment.gatewayReference = paymentSession.gatewayReference;
-    await order.save();
+    if (!isDbConnected()) {
+      const memOrder = {
+        ...orderData,
+        _id: `ord-${Date.now()}`,
+        createdAt: new Date().toISOString(),
+      };
+      memoryStore.orders.push(memOrder);
+      return res.status(201).json({ order: memOrder, paymentSession });
+    }
 
-    res.status(201).json({
-      order,
-      paymentSession,
-    });
+    const order = await Order.create(orderData);
+    res.status(201).json({ order, paymentSession });
   } catch (err) {
     res.status(500).json({ message: 'Failed to place order', error: err.message });
   }
@@ -162,7 +210,9 @@ router.post('/', optionalAuth, async (req, res) => {
 // GET /api/orders/:orderNumber
 router.get('/:orderNumber', async (req, res) => {
   try {
-    const order = await Order.findOne({ orderNumber: req.params.orderNumber }).lean();
+    const order = isDbConnected()
+      ? await Order.findOne({ orderNumber: req.params.orderNumber }).lean()
+      : memoryStore.orders.find((o) => o.orderNumber === req.params.orderNumber);
     if (!order) {
       return res.status(404).json({ message: 'Order not found' });
     }

@@ -44,11 +44,7 @@ export default function Header({
           <div className="top-bar-left">
             <span className="top-bar-pill">
               <MapPin size={13} className="top-bar-accent" />
-              <strong>YK Plaza Showroom:</strong> 39, Stanley Road, Jaffna
-            </span>
-            <span className="top-bar-pill">
-              <PhoneCall size={13} className="top-bar-accent" />
-              Hotline: 021 222 3536
+              <strong>Branches:</strong> Jaffna (076 6289 007) • Chavakachcheri (077 6189 007) • Nelliyadi (077 6589 007)
             </span>
           </div>
           <div className="top-bar-right">
@@ -60,7 +56,7 @@ export default function Header({
             <div className="theme-switcher" title="Switch Store Colour Theme">
               <Palette size={12} color="#F4B956" style={{ marginLeft: 4 }} />
               {[
-                { id: 'vibrant', label: 'Vibrant Tech' },
+                { id: 'vibrant', label: 'YK Signature' },
                 { id: 'midnight', label: 'Midnight Gold' },
                 { id: 'espresso', label: 'Ivory Espresso' },
               ].map((t) => (
@@ -90,10 +86,12 @@ export default function Header({
                 onSearchChange('');
               }}
             >
-              <div className="brand-mark">YK</div>
+              <div className="brand-mark">
+                <img src="/images/yk-plaza-logo.jpg" alt="YK Plaza Logo" />
+              </div>
               <div>
                 <div className="brand-title">YK PLAZA</div>
-                <div className="brand-sub">Electronics Hub</div>
+                <div className="brand-sub">Jaffna’s #1 Electronics</div>
               </div>
             </button>
 
@@ -123,7 +121,7 @@ export default function Header({
                 <input
                   type="text"
                   className="search-input"
-                  placeholder="Search Refrigerators, Gas Stoves, Mixers, Smart TVs..."
+                  placeholder="Search Samsung TVs, Innovex Fridges, LG Washers, Hisense..."
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
                 />

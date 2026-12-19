@@ -8,10 +8,17 @@ import {
   MapPin,
   FileSpreadsheet,
   Truck,
+  MessageCircle,
 } from 'lucide-react';
 import { formatLKR, getTierUnitPrice } from '../utils/format';
 
-export default function ProductDetailModal({ product, onClose, onAddToCart, onOpenRfq }) {
+export default function ProductDetailModal({
+  product,
+  onClose,
+  onAddToCart,
+  onBookNow,
+  onOpenRfq,
+}) {
   const [quantity, setQuantity] = useState(product?.moq || 1);
 
   if (!product) return null;
@@ -245,6 +252,30 @@ export default function ProductDetailModal({ product, onClose, onAddToCart, onOp
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <button
                   type="button"
+                  onClick={() => {
+                    onBookNow(product, quantity);
+                    onClose();
+                  }}
+                  style={{
+                    background: '#16794B',
+                    color: '#FFFFFF',
+                    border: 'none',
+                    borderRadius: 999,
+                    padding: '11px 18px',
+                    fontWeight: 700,
+                    fontSize: 13.5,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 8,
+                  }}
+                >
+                  <MessageCircle size={16} />
+                  Book Now ({quantity}) via WhatsApp
+                </button>
+                <button
+                  type="button"
                   className="btn-primary-caramel"
                   onClick={() => {
                     onAddToCart(product, quantity);
@@ -254,18 +285,18 @@ export default function ProductDetailModal({ product, onClose, onAddToCart, onOp
                   <ShoppingCart size={16} />
                   Add {quantity} to Cart
                 </button>
-                <button
-                  type="button"
-                  className="btn-outline-espresso"
-                  onClick={() => {
-                    onClose();
-                    onOpenRfq(product);
-                  }}
-                >
-                  <FileSpreadsheet size={16} />
-                  Request Bulk Quote
-                </button>
               </div>
+              <button
+                type="button"
+                className="btn-outline-espresso"
+                onClick={() => {
+                  onClose();
+                  onOpenRfq(product);
+                }}
+              >
+                <FileSpreadsheet size={16} />
+                Request Bulk Quote (RFQ)
+              </button>
 
               {/* Specs Table */}
               {product.specs && product.specs.length > 0 && (

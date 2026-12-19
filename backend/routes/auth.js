@@ -1,5 +1,7 @@
 import express from 'express';
 import User from '../models/User.js';
+import { isDbConnected } from '../db.js';
+import { memoryStore } from '../utils/memoryStore.js';
 import { hashPassword, requireAuth, signToken, verifyPassword } from '../utils/auth.js';
 
 const router = express.Router();
@@ -27,14 +29,35 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ message: 'Password must be at least 6 characters.' });
     }
 
-    const existing = await User.findOne({ email: String(email).toLowerCase().trim() });
+    const normalizedEmail = String(email).toLowerCase().trim();
+
+    if (!isDbConnected()) {
+      const exists = memoryStore.users.find((u) => u.email === normalizedEmail);
+      if (exists) {
+        return res.status(409).json({ message: 'An account with this email already exists.' });
+      }
+      const user = {
+        _id: `mem-${Date.now()}`,
+        name: String(name).trim(),
+        email: normalizedEmail,
+        phone: String(phone).trim(),
+        companyName: String(companyName).trim(),
+        role: 'customer',
+        passwordHash: hashPassword(String(password)),
+      };
+      memoryStore.users.push(user);
+      const token = signToken(user);
+      return res.status(201).json({ token, user: sanitizeUser(user) });
+    }
+
+    const existing = await User.findOne({ email: normalizedEmail });
     if (existing) {
       return res.status(409).json({ message: 'An account with this email already exists.' });
     }
 
     const user = await User.create({
       name: String(name).trim(),
-      email: String(email).toLowerCase().trim(),
+      email: normalizedEmail,
       phone: String(phone).trim(),
       companyName: String(companyName).trim(),
       role: 'customer',
@@ -56,7 +79,12 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ message: 'Email and password are required.' });
     }
 
-    const user = await User.findOne({ email: String(email).toLowerCase().trim() });
+    const normalizedEmail = String(email).toLowerCase().trim();
+
+    const user = isDbConnected()
+      ? await User.findOne({ email: normalizedEmail })
+      : memoryStore.users.find((u) => u.email === normalizedEmail);
+
     if (!user || !verifyPassword(String(password), user.passwordHash)) {
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
@@ -77,7 +105,9 @@ router.post('/login', async (req, res) => {
 // GET /api/auth/me
 router.get('/me', requireAuth, async (req, res) => {
   try {
-    const user = await User.findById(req.user.id).lean();
+    const user = isDbConnected()
+      ? await User.findById(req.user.id).lean()
+      : memoryStore.users.find((u) => u._id === req.user.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
     res.json({ user: sanitizeUser(user) });
   } catch (err) {

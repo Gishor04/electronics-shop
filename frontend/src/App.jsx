@@ -12,6 +12,7 @@ import {
   QrCode,
   Sparkles,
   ArrowRight,
+  MessageCircle,
 } from 'lucide-react';
 import Header from './components/Header';
 import HeroMarketplace from './components/HeroMarketplace';
@@ -23,7 +24,6 @@ import RfqModal from './components/RfqModal';
 import AuthModal from './components/AuthModal';
 import AdminDashboardModal from './components/AdminDashboardModal';
 import MyOrdersModal from './components/MyOrdersModal';
-import LoginGate from './components/LoginGate';
 import PowerCalculatorModal from './components/PowerCalculatorModal';
 import CompareProfitModal from './components/CompareProfitModal';
 import WarrantyVaultModal from './components/WarrantyVaultModal';
@@ -44,7 +44,6 @@ export default function App() {
 
   // Auth
   const [currentUser, setCurrentUser] = useState(null);
-  const [authChecking, setAuthChecking] = useState(() => Boolean(localStorage.getItem('ykp_token')));
   const [authModal, setAuthModal] = useState({ open: false, portal: 'customer' });
   const [adminOpen, setAdminOpen] = useState(false);
   const [myOrdersOpen, setMyOrdersOpen] = useState(false);
@@ -77,6 +76,7 @@ export default function App() {
   const [detailProduct, setDetailProduct] = useState(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [quickBookItems, setQuickBookItems] = useState(null);
   const [rfqState, setRfqState] = useState({ open: false, product: null });
   const [powerCalcOpen, setPowerCalcOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -107,11 +107,10 @@ export default function App() {
     }, 3200);
   }
 
-  // Restore session if token exists
+  // Restore session silently in background if token exists (never blocks public storefront)
   useEffect(() => {
     const token = localStorage.getItem('ykp_token');
     if (!token) {
-      setAuthChecking(false);
       return;
     }
     api
@@ -125,8 +124,7 @@ export default function App() {
       .catch(() => {
         localStorage.removeItem('ykp_token');
         setCurrentUser(null);
-      })
-      .finally(() => setAuthChecking(false));
+      });
   }, []);
 
   const loadMeta = useCallback(async () => {
@@ -134,7 +132,7 @@ export default function App() {
       const [healthRes, catRes, flashRes] = await Promise.all([
         api.getHealth(),
         api.getCategories(),
-        api.getProducts({ flashDeal: 'true', limit: 5 }),
+        api.getProducts({ category: 'Mega Combo Offers', limit: 5 }),
       ]);
       setPaymentMode(healthRes?.paymentGateway?.mode || 'design_preview');
       setCategories(catRes.categories || []);
@@ -157,7 +155,7 @@ export default function App() {
         category: selectedCategory,
         brand: selectedBrand,
         sort: sortBy,
-        limit: 50,
+        limit: 120,
       });
       setProducts(data.products || []);
       if (data.brands?.length) {
@@ -210,6 +208,11 @@ export default function App() {
     showToast(`Added ${qty} × ${product.brand} to cart`);
   }
 
+  function handleBookNow(product, quantity = 1) {
+    setQuickBookItems([{ product, quantity: Math.max(1, Number(quantity) || 1) }]);
+    setCheckoutOpen(true);
+  }
+
   function handleUpdateQty(productId, nextQty) {
     if (nextQty <= 0) {
       handleRemoveItem(productId);
@@ -259,43 +262,6 @@ export default function App() {
     showToast('Signed out');
   }
 
-  if (authChecking) {
-    return (
-      <div
-        style={{
-          minHeight: '100vh',
-          display: 'grid',
-          placeItems: 'center',
-          background: 'var(--ivory)',
-          color: 'var(--espresso)',
-        }}
-      >
-        <div style={{ textAlign: 'center' }}>
-          <div className="brand-mark" style={{ margin: '0 auto 12px' }}>
-            YK
-          </div>
-          <div style={{ fontWeight: 700, fontSize: 15 }}>Loading YK Plaza Electronics...</div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!currentUser) {
-    return (
-      <LoginGate
-        theme={theme}
-        onChangeTheme={setTheme}
-        onAuthSuccess={(user) => {
-          setCurrentUser(user);
-          showToast(`Welcome, ${user.name} (${user.role})`);
-          if (user.role === 'admin') {
-            setAdminOpen(true);
-          }
-        }}
-      />
-    );
-  }
-
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header
@@ -332,8 +298,10 @@ export default function App() {
           onJumpToFlashDeals={() =>
             flashRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
           }
+          onJumpToCatalog={() =>
+            catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }
           onOpenRfq={() => setRfqState({ open: true, product: null })}
-          paymentMode={paymentMode}
         />
 
         {/* YK Plaza Exclusive Smart Tools (Unique Differentiators) */}
@@ -421,10 +389,10 @@ export default function App() {
                       style={{ display: 'flex', alignItems: 'center', gap: 8 }}
                     >
                       <Zap size={22} color="var(--caramel)" fill="var(--caramel)" />
-                      Flash Deals &amp; Hot Showroom Picks
+                      YK Plaza Mega Combo Offers (Red Mark Specials)
                     </h2>
                     <p className="section-sub">
-                      Direct showroom markdowns + bulk wholesale pricing tiers
+                      Complete TV, Washing Machine &amp; Fridge home bundles at unbeatable showroom prices
                     </p>
                   </div>
                   <button
@@ -451,7 +419,7 @@ export default function App() {
                         onClick={() => setDetailProduct(item)}
                       >
                         <div className="flash-img-box">
-                          {off > 0 && <span className="discount-tag">-{off}%</span>}
+                          {off > 0 && <span className="discount-tag">OFFER -{off}%</span>}
                           <img src={item.images?.[0]} alt={item.title} />
                         </div>
                         <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--caramel)' }}>
@@ -486,6 +454,32 @@ export default function App() {
                               {formatLKR(item.originalPrice)}
                             </div>
                           )}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleBookNow(item, 1);
+                            }}
+                            style={{
+                              width: '100%',
+                              marginTop: 8,
+                              padding: '7px 10px',
+                              borderRadius: 999,
+                              border: 'none',
+                              background: '#16794B',
+                              color: '#FFFFFF',
+                              fontWeight: 700,
+                              fontSize: 12,
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: 5,
+                            }}
+                          >
+                            <MessageCircle size={13} />
+                            Book Combo
+                          </button>
                         </div>
                       </div>
                     );
@@ -505,7 +499,7 @@ export default function App() {
                   {showSavedOnly
                     ? 'Your Saved Electronics'
                     : selectedCategory === 'All'
-                    ? 'All Electronics & Home Appliances'
+                    ? 'All In-Stock TVs, Washing Machines & Refrigerators'
                     : selectedCategory}
                 </h2>
                 <p className="section-sub">
@@ -628,6 +622,7 @@ export default function App() {
                     onToggleCompare={handleToggleCompare}
                     onOpenDetail={(p) => setDetailProduct(p)}
                     onAddToCart={handleAddToCart}
+                    onBookNow={handleBookNow}
                   />
                 ))}
               </div>
@@ -661,26 +656,29 @@ export default function App() {
                   margin: '0 0 10px',
                 }}
               >
-                YK PLAZA — 39, Stanley Road, Jaffna
+                YK PLAZA — Jaffna’s Award-Winning Flagship Store
               </h2>
               <p style={{ color: 'var(--espresso-soft)', fontSize: 14.5, margin: '0 0 16px' }}>
-                Every product listed on our online marketplace is backed by real showroom stock,
-                manufacturer warranty cards, and dedicated after-sales service. Shop online or
-                inspect appliances in person.
+                Recognized as an All-Island Top Dealer by Samsung, Panasonic, Singer &amp; Innovex
+                (2025–2026). Every product is backed by genuine showroom stock, official warranty
+                cards, and islandwide service across Jaffna, Chavakachcheri &amp; Nelliyadi.
               </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, fontSize: 13.5 }}>
+              <div style={{ display: 'grid', gap: 6, fontSize: 13.5 }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <MapPin size={16} color="var(--caramel)" /> 39, Stanley Road, Jaffna
+                  <MapPin size={16} color="var(--caramel)" /> Head Showroom: 39, Stanley Road, Jaffna (021 222 3536)
                 </span>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <PhoneCall size={16} color="var(--caramel)" /> 021 222 3536
+                  <PhoneCall size={16} color="var(--caramel)" /> Jaffna: 076 6289 007 • Chavakachcheri: 077 6189 007 • Nelliyadi: 077 6589 007
                 </span>
               </div>
             </div>
 
-            <div className="showroom-photos">
+            <div className="showroom-photos" style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
               <div className="showroom-photo-frame">
                 <img src="/images/yk-plaza-storefront.jpg" alt="YK Plaza Jaffna Building" />
+              </div>
+              <div className="showroom-photo-frame">
+                <img src="/images/yk-plaza-awards.jpg" alt="YK Plaza Top Dealer Awards" />
               </div>
               <div className="showroom-photo-frame">
                 <img src="/images/yk-plaza-appliances.jpg" alt="YK Plaza Appliances Display" />
@@ -696,24 +694,25 @@ export default function App() {
           <div className="footer-grid">
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-                <div className="brand-mark" style={{ width: 38, height: 38, fontSize: 16 }}>
-                  YK
+                <div className="brand-mark" style={{ width: 42, height: 42 }}>
+                  <img src="/images/yk-plaza-logo.jpg" alt="YK Plaza Logo" />
                 </div>
                 <strong style={{ fontSize: 18, color: '#FFFFFF' }}>YK PLAZA</strong>
               </div>
               <p style={{ fontSize: 13, lineHeight: 1.6, margin: 0, opacity: 0.82 }}>
-                Direct retail &amp; B2B wholesale electronics marketplace for refrigerators, gas
-                cookers, kitchen grinders, audio systems, smart TVs, and solar backup kits.
+                Direct retail &amp; wholesale showroom stock for LED &amp; 4K Smart TVs,
+                Washing Machines, and Inverter Refrigerators across Jaffna, Chavakachcheri &amp;
+                Nelliyadi.
               </p>
             </div>
 
             <div>
               <h4 className="footer-heading">Top Categories</h4>
               <div style={{ display: 'grid', gap: 6, fontSize: 13 }}>
-                <span>Refrigerators &amp; Cooling</span>
-                <span>Kitchen Appliances</span>
-                <span>Gas Stoves &amp; Cookers</span>
-                <span>Audio &amp; Party Speakers</span>
+                <span>LED &amp; 4K Smart TVs</span>
+                <span>Front &amp; Top-Load Washers</span>
+                <span>Inverter Refrigerators</span>
+                <span>Mini Bar Fridges</span>
               </div>
             </div>
 
@@ -723,23 +722,24 @@ export default function App() {
                 <span>Wholesale Tier Discounts</span>
                 <span>Bulk Quote Requests (RFQ)</span>
                 <span>Customer &amp; Admin Portals</span>
-                <span>Payment API Ready Architecture</span>
+                <span>Direct WhatsApp Orders (+94 78 859 0402)</span>
               </div>
             </div>
 
             <div>
-              <h4 className="footer-heading">Showroom Contact</h4>
+              <h4 className="footer-heading">Branches &amp; Contact</h4>
               <div style={{ display: 'grid', gap: 6, fontSize: 13 }}>
-                <span>39, Stanley Road, Jaffna</span>
-                <span>Tel: 021 222 3536</span>
-                <span>Mon–Sat: 9:00 AM – 8:00 PM</span>
+                <span>39, Stanley Rd, Jaffna • 021 222 3536</span>
+                <span>Jaffna: 076 6289 007</span>
+                <span>Chavakachcheri: 077 6189 007</span>
+                <span>Nelliyadi: 077 6589 007</span>
               </div>
             </div>
           </div>
 
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} YK Plaza Electronics. All rights reserved.</span>
-            <span>Customer &amp; Admin Auth • Payment Gateway UI Design Ready</span>
+            <span>Customer &amp; Admin Auth • Direct WhatsApp Ordering (+94 78 859 0402)</span>
           </div>
         </div>
       </footer>
@@ -749,6 +749,7 @@ export default function App() {
         product={detailProduct}
         onClose={() => setDetailProduct(null)}
         onAddToCart={handleAddToCart}
+        onBookNow={handleBookNow}
         onOpenRfq={(p) => setRfqState({ open: true, product: p })}
       />
 
@@ -759,6 +760,7 @@ export default function App() {
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
         onProceedCheckout={() => {
+          setQuickBookItems(null);
           setCartOpen(false);
           setCheckoutOpen(true);
         }}
@@ -767,13 +769,18 @@ export default function App() {
       <CheckoutModal
         key={currentUser?.id || 'guest'}
         isOpen={checkoutOpen}
-        onClose={() => setCheckoutOpen(false)}
-        cartItems={cart}
-        paymentMode={paymentMode}
+        onClose={() => {
+          setCheckoutOpen(false);
+          setQuickBookItems(null);
+        }}
+        cartItems={quickBookItems && quickBookItems.length > 0 ? quickBookItems : cart}
+        isQuickBook={Boolean(quickBookItems && quickBookItems.length > 0)}
         currentUser={currentUser}
-        onOrderComplete={() => {
-          setCart([]);
-          showToast('Order saved! Receipt ready.');
+        onOrderComplete={(wasQuickBook) => {
+          if (!wasQuickBook) {
+            setCart([]);
+          }
+          showToast('Booking saved! Sending details with your name to WhatsApp (+94 78 859 0402).');
         }}
       />
 

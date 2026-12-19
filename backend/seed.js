@@ -33,28 +33,31 @@ async function ensureDefaultUsers() {
   }
 }
 
-export async function seedIfEmpty() {
-  const count = await Product.countDocuments();
-  if (count === 0) {
-    await Product.insertMany(seedProducts);
-    console.log(`Seeded ${seedProducts.length} products into MongoDB.`);
-  }
+export async function syncCatalogToMongo() {
+  const validSkus = seedProducts.map((p) => p.sku);
+  await Product.deleteMany({ sku: { $nin: validSkus } });
+
+  const ops = seedProducts.map((item) => ({
+    updateOne: {
+      filter: { sku: item.sku },
+      update: { $set: item },
+      upsert: true,
+    },
+  }));
+  await Product.bulkWrite(ops);
   await ensureDefaultUsers();
+}
+
+export async function seedIfEmpty() {
+  await syncCatalogToMongo();
 }
 
 async function runSeedCli() {
   try {
-    await mongoose.connect(process.env.MONGODB_URI);
+    await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
     console.log('Connected to MongoDB for seeding...');
-    for (const item of seedProducts) {
-      await Product.findOneAndUpdate({ sku: item.sku }, item, {
-        upsert: true,
-        new: true,
-        setDefaultsOnInsert: true,
-      });
-    }
-    await ensureDefaultUsers();
-    console.log(`Upserted ${seedProducts.length} YK Plaza electronics products & default users.`);
+    await syncCatalogToMongo();
+    console.log(`Synced exact ${seedProducts.length} stock-sheet products & default users.`);
     await mongoose.disconnect();
     process.exit(0);
   } catch (err) {
@@ -63,7 +66,6 @@ async function runSeedCli() {
   }
 }
 
-// Run only when invoked directly (`node seed.js`)
 if (process.argv[1] && process.argv[1].endsWith('seed.js')) {
   runSeedCli();
 }

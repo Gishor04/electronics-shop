@@ -253,10 +253,16 @@ export default function CartDrawer({
             <button
               type="button"
               className="btn-primary-caramel"
-              style={{ width: '100%', padding: '13px 20px', fontSize: 14.5 }}
+              style={{
+                width: '100%',
+                padding: '13px 20px',
+                fontSize: 14.5,
+                background: '#16794B',
+                color: '#FFFFFF',
+              }}
               onClick={onProceedCheckout}
             >
-              Proceed to Checkout &amp; Payment
+              Order Now via WhatsApp
               <ArrowRight size={17} />
             </button>
           </div>

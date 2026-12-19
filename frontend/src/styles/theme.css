@@ -1,26 +1,26 @@
 :root,
 [data-theme='vibrant'] {
-  /* YK Signature Vibrant Tech Palette (60 · 30 · 10 · 5) */
-  --ivory: #FAF8F5;
-  --espresso: #161B26;
-  --espresso-soft: #374151;
-  --espresso-muted: #64748B;
-  --caramel: #E05324;
-  --caramel-hover: #C84418;
-  --caramel-soft: rgba(224, 83, 36, 0.11);
-  --gold: #D4963B;
-  --linen: #E6E1D9;
-  --linen-light: #F3EFE9;
+  /* YK Plaza Flagship Merged Palette: Crisp White + Dark Navy Blue + YK Crimson Red */
+  --ivory: #F6F8FC;
+  --espresso: #0B1A36;
+  --espresso-soft: #223559;
+  --espresso-muted: #526484;
+  --caramel: #D91921;
+  --caramel-hover: #B51219;
+  --caramel-soft: rgba(217, 25, 33, 0.09);
+  --gold: #D49B35;
+  --linen: #DCE3F0;
+  --linen-light: #EDF1F8;
   --surface: #FFFFFF;
-  --hero-bg: #121826;
-  --hero-accent: #F4B956;
+  --hero-bg: #081329;
+  --hero-accent: #FFD275;
   --btn-ink: #FFFFFF;
-  --success: #1F7A4D;
-  --success-bg: #E6F4EC;
+  --success: #16794B;
+  --success-bg: #E6F6EE;
   --danger: #B42318;
-  --shadow-sm: 0 2px 10px rgba(22, 27, 38, 0.05);
-  --shadow-md: 0 12px 28px rgba(22, 27, 38, 0.10);
-  --shadow-lg: 0 22px 54px rgba(18, 24, 38, 0.18);
+  --shadow-sm: 0 2px 10px rgba(8, 19, 41, 0.06);
+  --shadow-md: 0 12px 30px rgba(8, 19, 41, 0.12);
+  --shadow-lg: 0 24px 56px rgba(8, 19, 41, 0.22);
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
@@ -196,18 +196,24 @@ textarea {
 }
 
 .brand-mark {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--hero-bg) 0%, #27324A 100%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #141821;
   color: #FFFFFF;
   display: grid;
   place-items: center;
-  font-family: 'Playfair Display', Georgia, serif;
-  font-weight: 700;
-  font-size: 18px;
-  letter-spacing: 0.5px;
+  overflow: hidden;
   border: 2px solid var(--caramel);
+  box-shadow: 0 3px 10px rgba(217, 25, 33, 0.22);
+  flex-shrink: 0;
+}
+
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.06);
 }
 
 .brand-title {
@@ -499,10 +505,91 @@ textarea {
   inset: 0;
   background: linear-gradient(
     125deg,
-    rgba(16, 22, 36, 0.96) 24%,
-    rgba(24, 32, 52, 0.78) 68%,
-    rgba(224, 83, 36, 0.28) 100%
+    rgba(8, 19, 41, 0.96) 0%,
+    rgba(13, 33, 70, 0.88) 52%,
+    rgba(217, 25, 33, 0.78) 100%
   );
+}
+
+/* Flagship YK Plaza Introduction Interface (Appears Before Products) */
+.intro-section {
+  padding: 22px 0 18px;
+}
+
+.intro-card {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(125deg, #081329 0%, #0E234A 48%, #B8141B 100%);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.intro-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 28px;
+  padding: 36px 38px;
+  align-items: center;
+}
+
+.intro-photo-mosaic {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.intro-photo-main {
+  grid-column: 1 / -1;
+  height: 220px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+}
+
+.intro-photo-sub {
+  height: 138px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.intro-photo-main img,
+.intro-photo-sub img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.intro-trust-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.intro-trust-box {
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  padding: 11px 13px;
+}
+
+@media (max-width: 960px) {
+  .intro-grid {
+    grid-template-columns: 1fr;
+    padding: 26px 22px;
+  }
+  .intro-trust-pills {
+    grid-template-columns: 1fr;
+  }
 }
 
 .hero-content {
@@ -1263,7 +1350,7 @@ textarea {
 }
 
 .virtual-card-preview {
-  background: linear-gradient(135deg, #121826 0%, #27324A 58%, #E05324 100%);
+  background: linear-gradient(135deg, #141821 0%, #252C3D 58%, #D91921 100%);
   color: #FFFFFF;
   border-radius: 14px;
   padding: 18px 20px;

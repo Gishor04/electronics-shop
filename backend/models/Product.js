@@ -43,6 +43,7 @@ const productSchema = new mongoose.Schema(
     isFeatured: { type: Boolean, default: false },
     isFlashDeal: { type: Boolean, default: false },
     readyToShip: { type: Boolean, default: true },
+    catalogPriority: { type: Number, default: 100 },
     supplier: {
       name: { type: String, default: 'YK Plaza Direct' },
       location: { type: String, default: '39 Stanley Road, Jaffna' },

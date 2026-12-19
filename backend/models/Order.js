@@ -39,18 +39,18 @@ const orderSchema = new mongoose.Schema(
     payment: {
       method: {
         type: String,
-        enum: ['card_gateway', 'qr_upi', 'bank_transfer', 'trade_assurance', 'cash_on_delivery'],
-        default: 'card_gateway',
+        enum: ['whatsapp_order', 'card_gateway', 'qr_upi', 'bank_transfer', 'trade_assurance', 'cash_on_delivery'],
+        default: 'whatsapp_order',
       },
       status: {
         type: String,
-        enum: ['design_preview', 'pending_gateway', 'awaiting_transfer', 'paid'],
-        default: 'design_preview',
+        enum: ['whatsapp_sent', 'design_preview', 'pending_gateway', 'awaiting_transfer', 'paid'],
+        default: 'whatsapp_sent',
       },
       gatewayConfigured: { type: Boolean, default: false },
       gatewayReference: { type: String, default: '' },
       cardLast4: { type: String, default: '' },
-      note: { type: String, default: 'UI design preview — connect PAYMENT_API_URL in backend/.env for live processing.' },
+      note: { type: String, default: 'Order sent via YK Plaza WhatsApp (+94 78 859 0402).' },
     },
     status: {
       type: String,

@@ -1,4 +1,4 @@
-import { ShoppingCart, Star, ShieldCheck, Heart, Scale } from 'lucide-react';
+import { ShoppingCart, Star, ShieldCheck, Heart, Scale, MessageCircle } from 'lucide-react';
 import { formatLKR, getDiscountPercent, getLowestTierPrice } from '../utils/format';
 
 export default function ProductCard({
@@ -9,6 +9,7 @@ export default function ProductCard({
   onToggleCompare,
   onOpenDetail,
   onAddToCart,
+  onBookNow,
 }) {
   const discount = getDiscountPercent(product);
   const lowestTier = getLowestTierPrice(product);
@@ -17,11 +18,11 @@ export default function ProductCard({
   return (
     <article className="product-card">
       <div className="product-thumb" onClick={() => onOpenDetail(product)}>
-        {discount > 0 && <span className="discount-tag">-{discount}%</span>}
+        {discount > 0 && <span className="discount-tag">OFFER -{discount}%</span>}
 
         <span className="verified-badge">
-          <ShieldCheck size={12} color="#9C7650" />
-          Verified
+          <ShieldCheck size={12} color="var(--gold)" />
+          In Stock ({product.stock})
         </span>
 
         <img
@@ -70,8 +71,8 @@ export default function ProductCard({
             >
               <Heart
                 size={16}
-                fill={isSaved ? '#9C7650' : 'none'}
-                color={isSaved ? '#9C7650' : '#7C685C'}
+                fill={isSaved ? '#D91921' : 'none'}
+                color={isSaved ? '#D91921' : '#526075'}
               />
             </button>
           </div>
@@ -101,27 +102,42 @@ export default function ProductCard({
 
         <div className="product-stats-row">
           <span className="rating-pill">
-            <Star size={13} fill="#9C7650" color="#9C7650" />
+            <Star size={13} fill="#D91921" color="#D91921" />
             {product.rating.toFixed(1)} ({product.reviewCount})
           </span>
           <span>{product.soldCount} sold</span>
         </div>
 
-        <div className="product-actions">
+        <div className="product-actions" style={{ gridTemplateColumns: '1fr 1fr' }}>
           <button
             type="button"
             className="btn-add-cart"
+            style={{ padding: '9px 10px', fontSize: 12.5 }}
             onClick={() => onAddToCart(product, 1)}
           >
-            <ShoppingCart size={15} />
-            Add to Cart
+            <ShoppingCart size={14} />
+            Add Cart
           </button>
           <button
             type="button"
-            className="btn-quote-icon"
-            onClick={() => onOpenDetail(product)}
+            onClick={() => onBookNow(product, 1)}
+            style={{
+              background: '#16794B',
+              color: '#FFFFFF',
+              border: 'none',
+              borderRadius: 999,
+              padding: '9px 10px',
+              fontSize: 12.5,
+              fontWeight: 700,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 5,
+            }}
           >
-            Details
+            <MessageCircle size={14} />
+            Book Now
           </button>
         </div>
       </div>

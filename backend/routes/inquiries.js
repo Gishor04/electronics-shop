@@ -1,5 +1,7 @@
 import express from 'express';
 import Inquiry from '../models/Inquiry.js';
+import { isDbConnected } from '../db.js';
+import { memoryStore } from '../utils/memoryStore.js';
 import { requireAdmin, requireAuth } from '../utils/auth.js';
 
 const router = express.Router();
@@ -25,7 +27,7 @@ router.post('/', async (req, res) => {
       });
     }
 
-    const inquiry = await Inquiry.create({
+    const payload = {
       productId,
       productTitle,
       buyerName,
@@ -35,8 +37,19 @@ router.post('/', async (req, res) => {
       quantity: Math.max(1, parseInt(quantity, 10) || 1),
       targetUnitPrice: targetUnitPrice ? Number(targetUnitPrice) : null,
       message,
-    });
+      status: 'new',
+    };
 
+    if (!isDbConnected()) {
+      const inquiry = { ...payload, _id: `inq-${Date.now()}`, createdAt: new Date().toISOString() };
+      memoryStore.inquiries.unshift(inquiry);
+      return res.status(201).json({
+        inquiry,
+        message: 'Bulk quote request sent to YK Plaza Sales Desk.',
+      });
+    }
+
+    const inquiry = await Inquiry.create(payload);
     res.status(201).json({
       inquiry,
       message: 'Bulk quote request sent to YK Plaza Sales Desk.',
@@ -49,6 +62,9 @@ router.post('/', async (req, res) => {
 // GET /api/inquiries - Admin: list inquiries
 router.get('/', requireAuth, requireAdmin, async (req, res) => {
   try {
+    if (!isDbConnected()) {
+      return res.json({ inquiries: memoryStore.inquiries });
+    }
     const inquiries = await Inquiry.find().sort({ createdAt: -1 }).limit(50).lean();
     res.json({ inquiries });
   } catch (err) {
@@ -60,6 +76,13 @@ router.get('/', requireAuth, requireAdmin, async (req, res) => {
 router.patch('/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
     const { status } = req.body;
+    if (!isDbConnected()) {
+      const inq = memoryStore.inquiries.find((i) => i._id === req.params.id);
+      if (!inq) return res.status(404).json({ message: 'Inquiry not found' });
+      inq.status = status;
+      return res.json({ inquiry: inq });
+    }
+
     const inquiry = await Inquiry.findByIdAndUpdate(req.params.id, { status }, { new: true });
     if (!inquiry) return res.status(404).json({ message: 'Inquiry not found' });
     res.json({ inquiry });

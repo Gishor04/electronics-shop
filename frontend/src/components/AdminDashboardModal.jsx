@@ -271,14 +271,10 @@ export default function AdminDashboardModal({ isOpen, onClose, products, onProdu
                     value={newProduct.category}
                     onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })}
                   >
-                    <option>Refrigerators &amp; Cooling</option>
-                    <option>Kitchen Appliances</option>
-                    <option>Gas Stoves &amp; Cookers</option>
-                    <option>Audio &amp; Speakers</option>
-                    <option>Smart TVs &amp; Displays</option>
-                    <option>Home Comfort &amp; Fans</option>
-                    <option>Power &amp; Solar Backup</option>
-                    <option>Mobile &amp; Smart Gadgets</option>
+                    <option>Mega Combo Offers</option>
+                    <option>LED &amp; 4K Smart TVs</option>
+                    <option>Washing Machines</option>
+                    <option>Refrigerators &amp; Mini Bars</option>
                   </select>
                 </div>
                 <div className="field-group">

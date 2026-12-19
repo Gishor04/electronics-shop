@@ -90,7 +90,7 @@ export default function LoginGate({ onAuthSuccess, theme, onChangeTheme }) {
             <div className="theme-switcher" title="Switch Colour Theme">
               <Palette size={12} color="#F4B956" style={{ marginLeft: 4 }} />
               {[
-                { id: 'vibrant', label: 'Vibrant Tech' },
+                { id: 'vibrant', label: 'YK Signature' },
                 { id: 'midnight', label: 'Midnight Gold' },
                 { id: 'espresso', label: 'Ivory Espresso' },
               ].map((t) => (
@@ -153,13 +153,15 @@ export default function LoginGate({ onAuthSuccess, theme, onChangeTheme }) {
             <div className="hero-gradient" />
 
             <div style={{ position: 'relative', zIndex: 2 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
-                <div className="brand-mark">YK</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 24 }}>
+                <div className="brand-mark" style={{ width: 62, height: 62 }}>
+                  <img src="/images/yk-plaza-logo.jpg" alt="YK Plaza Logo" />
+                </div>
                 <div>
                   <div
                     style={{
                       fontFamily: "'Playfair Display', Georgia, serif",
-                      fontSize: 24,
+                      fontSize: 26,
                       fontWeight: 700,
                       lineHeight: 1.1,
                     }}
@@ -175,7 +177,7 @@ export default function LoginGate({ onAuthSuccess, theme, onChangeTheme }) {
                       fontWeight: 700,
                     }}
                   >
-                    Electronics &amp; Appliances Hub
+                    Jaffna • Chavakachcheri • Nelliyadi
                   </div>
                 </div>
               </div>

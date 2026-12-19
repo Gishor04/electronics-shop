@@ -1,6 +1,8 @@
 import express from 'express';
 import mongoose from 'mongoose';
 import Product from '../models/Product.js';
+import { isDbConnected } from '../db.js';
+import { memoryStore } from '../utils/memoryStore.js';
 import { requireAdmin, requireAuth } from '../utils/auth.js';
 
 const router = express.Router();
@@ -8,6 +10,19 @@ const router = express.Router();
 // GET /api/products/categories - category summary with counts
 router.get('/categories', async (req, res) => {
   try {
+    if (!isDbConnected()) {
+      const map = new Map();
+      for (const p of memoryStore.products) {
+        const entry = map.get(p.category) || { name: p.category, count: 0, minPrice: p.price };
+        entry.count += 1;
+        entry.minPrice = Math.min(entry.minPrice, p.price);
+        map.set(p.category, entry);
+      }
+      return res.json({
+        categories: Array.from(map.values()).sort((a, b) => b.count - a.count),
+      });
+    }
+
     const counts = await Product.aggregate([
       {
         $group: {
@@ -45,11 +60,58 @@ router.get('/', async (req, res) => {
       readyToShip = '',
       sort = 'popular',
       page = '1',
-      limit = '24',
+      limit = '120',
     } = req.query;
 
-    const filter = {};
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(150, Math.max(1, parseInt(limit, 10) || 120));
+    const skip = (pageNum - 1) * limitNum;
 
+    if (!isDbConnected()) {
+      let list = [...memoryStore.products];
+      if (q.trim()) {
+        const needle = q.trim().toLowerCase();
+        list = list.filter(
+          (p) =>
+            p.title.toLowerCase().includes(needle) ||
+            p.brand.toLowerCase().includes(needle) ||
+            p.category.toLowerCase().includes(needle) ||
+            p.sku.toLowerCase().includes(needle) ||
+            p.description.toLowerCase().includes(needle)
+        );
+      }
+      if (category && category !== 'All') {
+        list = list.filter((p) => p.category === category);
+      }
+      if (brand && brand !== 'All') {
+        list = list.filter((p) => p.brand.toLowerCase() === brand.trim().toLowerCase());
+      }
+      if (minPrice !== '' && !Number.isNaN(Number(minPrice))) {
+        list = list.filter((p) => p.price >= Number(minPrice));
+      }
+      if (maxPrice !== '' && !Number.isNaN(Number(maxPrice))) {
+        list = list.filter((p) => p.price <= Number(maxPrice));
+      }
+      if (featured === 'true') list = list.filter((p) => p.isFeatured);
+      if (flashDeal === 'true') list = list.filter((p) => p.isFlashDeal);
+      if (readyToShip === 'true') list = list.filter((p) => p.readyToShip);
+
+      if (sort === 'price_asc') list.sort((a, b) => a.price - b.price);
+      else if (sort === 'price_desc') list.sort((a, b) => b.price - a.price);
+      else if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+      else list.sort((a, b) => (a.catalogPriority || 100) - (b.catalogPriority || 100));
+
+      const brands = Array.from(new Set(memoryStore.products.map((p) => p.brand))).sort();
+      return res.json({
+        products: list.slice(skip, skip + limitNum),
+        total: list.length,
+        page: pageNum,
+        totalPages: Math.ceil(list.length / limitNum),
+        brands,
+      });
+    }
+
+    const filter = {};
     if (q.trim()) {
       const regex = new RegExp(q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
       filter.$or = [
@@ -58,26 +120,18 @@ router.get('/', async (req, res) => {
         { category: regex },
         { subCategory: regex },
         { description: regex },
+        { sku: regex },
         { tags: regex },
       ];
     }
 
-    if (category && category !== 'All') {
-      filter.category = category;
-    }
-
-    if (brand && brand !== 'All') {
-      filter.brand = new RegExp(`^${brand.trim()}$`, 'i');
-    }
+    if (category && category !== 'All') filter.category = category;
+    if (brand && brand !== 'All') filter.brand = new RegExp(`^${brand.trim()}$`, 'i');
 
     if (minPrice !== '' || maxPrice !== '') {
       filter.price = {};
-      if (minPrice !== '' && !Number.isNaN(Number(minPrice))) {
-        filter.price.$gte = Number(minPrice);
-      }
-      if (maxPrice !== '' && !Number.isNaN(Number(maxPrice))) {
-        filter.price.$lte = Number(maxPrice);
-      }
+      if (minPrice !== '' && !Number.isNaN(Number(minPrice))) filter.price.$gte = Number(minPrice);
+      if (maxPrice !== '' && !Number.isNaN(Number(maxPrice))) filter.price.$lte = Number(maxPrice);
     }
 
     if (featured === 'true') filter.isFeatured = true;
@@ -85,16 +139,12 @@ router.get('/', async (req, res) => {
     if (readyToShip === 'true') filter.readyToShip = true;
 
     const sortOptions = {
-      popular: { soldCount: -1, rating: -1 },
+      popular: { catalogPriority: 1, soldCount: -1, rating: -1 },
       price_asc: { price: 1 },
       price_desc: { price: -1 },
       rating: { rating: -1, reviewCount: -1 },
       newest: { createdAt: -1 },
     };
-
-    const pageNum = Math.max(1, parseInt(page, 10) || 1);
-    const limitNum = Math.min(50, Math.max(1, parseInt(limit, 10) || 24));
-    const skip = (pageNum - 1) * limitNum;
 
     const [products, total, brands] = await Promise.all([
       Product.find(filter)
@@ -118,11 +168,24 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET /api/products/:id - get single product by Mongo ObjectId or slug
+// GET /api/products/:id - get single product by Mongo ObjectId, SKU, or slug
 router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const query = mongoose.Types.ObjectId.isValid(id) ? { _id: id } : { slug: id };
+    if (!isDbConnected()) {
+      const product = memoryStore.products.find(
+        (p) => p._id === id || p.sku === id || p.slug === id
+      );
+      if (!product) return res.status(404).json({ message: 'Product not found' });
+      const related = memoryStore.products
+        .filter((p) => p.category === product.category && p._id !== product._id)
+        .slice(0, 4);
+      return res.json({ product, related });
+    }
+
+    const query = mongoose.Types.ObjectId.isValid(id)
+      ? { _id: id }
+      : { $or: [{ slug: id }, { sku: id }] };
     const product = await Product.findOne(query).lean();
 
     if (!product) {
@@ -156,7 +219,7 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
       moq = 1,
       unit = 'unit',
       imageUrl = '/images/products/smart-tv.jpg',
-      warranty = '1 Year Official Warranty',
+      warranty = '2 Years Official Warranty',
       isFlashDeal = false,
       isFeatured = false,
     } = req.body;
@@ -166,16 +229,11 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
     }
 
     const numericPrice = Number(price);
-    const numericOriginal = Number(originalPrice) || Math.round(numericPrice * 1.15);
-    const slugBase = String(title)
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '');
+    const numericOriginal = Number(originalPrice) || Math.round(numericPrice * 1.12);
     const suffix = Date.now().toString().slice(-4);
-
-    const product = await Product.create({
+    const payload = {
       title: String(title).trim(),
-      slug: `${slugBase}-${suffix}`,
+      slug: `${String(title).toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${suffix}`,
       sku: `YKP-ADM-${suffix}`,
       brand: String(brand).trim(),
       category: String(category).trim(),
@@ -189,13 +247,21 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
       warranty,
       isFlashDeal: Boolean(isFlashDeal),
       isFeatured: Boolean(isFeatured),
+      catalogPriority: 1,
       priceTiers: [
-        { minQty: 1, maxQty: 4, unitPrice: numericPrice },
-        { minQty: 5, maxQty: 14, unitPrice: Math.round(numericPrice * 0.92) },
-        { minQty: 15, maxQty: null, unitPrice: Math.round(numericPrice * 0.85) },
+        { minQty: 1, maxQty: 2, unitPrice: numericPrice },
+        { minQty: 3, maxQty: 5, unitPrice: Math.round(numericPrice * 0.96) },
+        { minQty: 6, maxQty: null, unitPrice: Math.round(numericPrice * 0.92) },
       ],
-    });
+    };
 
+    if (!isDbConnected()) {
+      const created = { ...payload, _id: payload.sku };
+      memoryStore.products.unshift(created);
+      return res.status(201).json({ product: created });
+    }
+
+    const product = await Product.create(payload);
     res.status(201).json({ product });
   } catch (err) {
     res.status(500).json({ message: 'Failed to create product', error: err.message });
@@ -210,6 +276,14 @@ router.put('/:id', requireAuth, requireAdmin, async (req, res) => {
       updates.images = [updates.imageUrl];
       delete updates.imageUrl;
     }
+
+    if (!isDbConnected()) {
+      const idx = memoryStore.products.findIndex((p) => p._id === req.params.id);
+      if (idx === -1) return res.status(404).json({ message: 'Product not found' });
+      memoryStore.products[idx] = { ...memoryStore.products[idx], ...updates };
+      return res.json({ product: memoryStore.products[idx] });
+    }
+
     const product = await Product.findByIdAndUpdate(req.params.id, updates, {
       new: true,
       runValidators: true,
@@ -224,6 +298,13 @@ router.put('/:id', requireAuth, requireAdmin, async (req, res) => {
 // DELETE /api/products/:id - Admin delete product
 router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
+    if (!isDbConnected()) {
+      const idx = memoryStore.products.findIndex((p) => p._id === req.params.id);
+      if (idx === -1) return res.status(404).json({ message: 'Product not found' });
+      memoryStore.products.splice(idx, 1);
+      return res.json({ message: 'Product deleted', id: req.params.id });
+    }
+
     const product = await Product.findByIdAndDelete(req.params.id);
     if (!product) return res.status(404).json({ message: 'Product not found' });
     res.json({ message: 'Product deleted', id: req.params.id });
