@@ -30,28 +30,13 @@ export default function FloatingWhatsAppWidget({ currentUser, hasCompareTray }) 
 
   return (
     <div
+      className="wa-float-wrap"
       style={{
-        position: 'fixed',
-        right: 14,
-        bottom: hasCompareTray ? 76 : 'max(14px, env(safe-area-inset-bottom))',
-        zIndex: 85,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'flex-end',
-        gap: 10,
-        maxWidth: 'calc(100vw - 24px)',
+        bottom: hasCompareTray ? 76 : undefined,
       }}
     >
       {open && (
-        <div
-          className="panel-card"
-          style={{
-            width: 'min(310px, calc(100vw - 24px))',
-            padding: 16,
-            boxShadow: '0 20px 44px rgba(8, 19, 41, 0.28)',
-            borderColor: '#16794B',
-          }}
-        >
+        <div className="panel-card wa-float-panel">
           <div
             style={{
               display: 'flex',
@@ -144,24 +129,12 @@ export default function FloatingWhatsAppWidget({ currentUser, hasCompareTray }) 
 
       <button
         type="button"
+        className="wa-float-btn"
+        aria-label="Chat with us on WhatsApp"
         onClick={() => setOpen((o) => !o)}
-        style={{
-          background: '#16794B',
-          color: '#FFFFFF',
-          border: '2px solid #FFFFFF',
-          borderRadius: 999,
-          padding: '11px 18px',
-          fontWeight: 700,
-          fontSize: 13.5,
-          cursor: 'pointer',
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 8,
-          boxShadow: '0 10px 26px rgba(22, 121, 75, 0.38)',
-        }}
       >
-        <MessageCircle size={18} />
-        <span>Chat with us</span>
+        <MessageCircle size={20} />
+        <span className="wa-float-label">Chat with us</span>
       </button>
     </div>
   );

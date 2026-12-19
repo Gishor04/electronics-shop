@@ -6,11 +6,7 @@ import {
   CheckCircle2,
   PackageCheck,
   SlidersHorizontal,
-  Sun,
-  Scale,
-  QrCode,
   Sparkles,
-  ArrowRight,
   MessageCircle,
   LayoutGrid,
   List,
@@ -333,80 +329,10 @@ export default function App() {
             catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }}
           onOpenRfq={() => setRfqState({ open: true, product: null })}
+          onOpenPowerCalc={() => setPowerCalcOpen(true)}
+          onOpenCompare={() => setCompareOpen(true)}
+          onOpenWarranty={() => setWarrantyOpen(true)}
         />
-
-        {/* YK Plaza Exclusive Smart Tools (Unique Differentiators) */}
-        <section className="unique-tools-section">
-          <div className="container">
-            <div className="unique-tools-grid">
-              <button
-                type="button"
-                className="unique-tool-card"
-                onClick={() => setPowerCalcOpen(true)}
-              >
-                <div className="unique-tool-icon">
-                  <Sun size={22} />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--caramel)', textTransform: 'uppercase' }}>
-                    Exclusive Tool
-                  </div>
-                  <div style={{ fontWeight: 800, fontSize: 14.5, color: 'var(--espresso)' }}>
-                    Solar &amp; Electricity Bill Planner
-                  </div>
-                  <div style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
-                    Match inverter kW &amp; estimate monthly bill
-                  </div>
-                </div>
-                <ArrowRight size={16} color="var(--espresso-muted)" />
-              </button>
-
-              <button
-                type="button"
-                className="unique-tool-card"
-                onClick={() => setCompareOpen(true)}
-              >
-                <div className="unique-tool-icon">
-                  <Scale size={22} />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--caramel)', textTransform: 'uppercase' }}>
-                    Dealer Advantage
-                  </div>
-                  <div style={{ fontWeight: 800, fontSize: 14.5, color: 'var(--espresso)' }}>
-                    Spec Compare &amp; Profit Simulator
-                  </div>
-                  <div style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
-                    Compare 3 items + calculate reseller profit
-                  </div>
-                </div>
-                <ArrowRight size={16} color="var(--espresso-muted)" />
-              </button>
-
-              <button
-                type="button"
-                className="unique-tool-card"
-                onClick={() => setWarrantyOpen(true)}
-              >
-                <div className="unique-tool-icon">
-                  <QrCode size={22} />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--caramel)', textTransform: 'uppercase' }}>
-                    Paperless Care
-                  </div>
-                  <div style={{ fontWeight: 800, fontSize: 14.5, color: 'var(--espresso)' }}>
-                    Digital Warranty &amp; Service Vault
-                  </div>
-                  <div style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
-                    Verify E-Warranty QR &amp; book technicians
-                  </div>
-                </div>
-                <ArrowRight size={16} color="var(--espresso-muted)" />
-              </button>
-            </div>
-          </div>
-        </section>
 
         {/* Main Product Marketplace Catalog (Shown Once Category / Brand / Search Selected From Header) */}
         <div ref={catalogRef}>
@@ -715,7 +641,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="showroom-photos" style={{ gridTemplateColumns: '1fr 1fr 1fr' }}>
+            <div className="showroom-photos">
               <div className="showroom-photo-frame">
                 <img src="/images/yk-plaza-storefront.jpg" alt="YK Plaza Jaffna Building" />
               </div>

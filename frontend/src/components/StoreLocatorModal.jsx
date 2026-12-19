@@ -262,7 +262,7 @@ export default function StoreLocatorModal({ isOpen, onClose }) {
                     marginTop: 'auto',
                     paddingTop: 6,
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(90px, 1fr))',
                     gap: 8,
                   }}
                 >

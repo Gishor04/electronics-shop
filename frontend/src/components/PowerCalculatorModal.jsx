@@ -176,7 +176,7 @@ export default function PowerCalculatorModal({ isOpen, onClose, products, onBook
                   </span>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>
+                <div className="form-grid-2" style={{ marginBottom: 14 }}>
                   <div>
                     <div style={{ fontSize: 11.5, opacity: 0.78 }}>Total Running Load</div>
                     <div style={{ fontSize: 24, fontWeight: 800 }}>{stats.runningWatts} W</div>

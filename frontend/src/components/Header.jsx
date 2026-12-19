@@ -417,7 +417,7 @@ export default function Header({
                   {/* Right: Clean Sub-Links & Brands Only (Clicking Any Item Opens Products Below on Page) */}
                   <div className="singha-sub-panel">
                     {activeCategoryObj && (
-                      <div className="singha-sub-columns" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+                      <div className="singha-sub-columns singha-sub-columns-2">
                         {/* Column 1: Category Overview & Sizes/Types */}
                         <div className="singha-sub-group">
                           <button
@@ -448,14 +448,7 @@ export default function Header({
                           <div className="singha-sub-heading-btn" style={{ cursor: 'default' }}>
                             Brands in {activeCategoryObj.name}
                           </div>
-                          <div
-                            className="singha-sub-links"
-                            style={{
-                              display: 'grid',
-                              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                              gap: '6px 14px',
-                            }}
-                          >
+                          <div className="singha-sub-links singha-sub-brand-grid">
                             {activeCategoryObj.brands.map((b) => (
                               <button
                                 key={b.brand}
