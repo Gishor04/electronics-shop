@@ -50,7 +50,7 @@ const orderSchema = new mongoose.Schema(
       gatewayConfigured: { type: Boolean, default: false },
       gatewayReference: { type: String, default: '' },
       cardLast4: { type: String, default: '' },
-      note: { type: String, default: 'Order sent via YK Plaza WhatsApp (+94 78 859 0402).' },
+      note: { type: String, default: 'Order sent via YK Plaza WhatsApp (+94 70 304 3636).' },
     },
     status: {
       type: String,

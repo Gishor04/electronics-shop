@@ -83,7 +83,7 @@ export default function LoginGate({ onAuthSuccess, theme, onChangeTheme }) {
             </span>
             <span className="top-bar-pill">
               <PhoneCall size={13} className="top-bar-accent" />
-              Hotline: 021 222 3536
+              Call &amp; WhatsApp: +94 70 304 3636
             </span>
           </div>
           <div className="top-bar-right">

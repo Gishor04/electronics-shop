@@ -172,7 +172,7 @@ export default function WarrantyVaultModal({ isOpen, onClose, products, currentU
                     </div>
                     <div>
                       <span style={{ opacity: 0.72, display: 'block' }}>Service Hotline</span>
-                      <strong>021 222 3536</strong>
+                      <strong>+94 70 304 3636</strong>
                     </div>
                   </div>
                 </div>

@@ -176,7 +176,7 @@ router.post('/', optionalAuth, async (req, res) => {
         cardLast4,
         note:
           paymentMethod === 'whatsapp_order'
-            ? 'Direct WhatsApp order sent to +94 78 859 0402.'
+            ? 'Direct WhatsApp order sent to +94 70 304 3636.'
             : 'Order placed.',
       },
       status: 'placed',

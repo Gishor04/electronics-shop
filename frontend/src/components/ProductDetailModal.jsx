@@ -40,7 +40,7 @@ export default function ProductDetailModal({
   const retailSavings = Math.max(0, (product.price - activeUnitPrice) * quantity);
   const discountPct = getDiscountPercent(product);
 
-  const whatsappAskUrl = `https://wa.me/94788590402?text=${encodeURIComponent(
+  const whatsappAskUrl = `https://wa.me/94703043636?text=${encodeURIComponent(
     `Hi YK Plaza, I have a question about:\nProduct: ${product.title}\nSKU: ${product.sku}\nPrice: ${formatLKR(
       product.price
     )}`
@@ -65,8 +65,8 @@ export default function ProductDetailModal({
       ...(product.specs || []).map((s) => `- ${s.label}: ${s.value}`),
       '',
       'SHOWROOMS:',
-      'Head Showroom: 39, Stanley Road, Jaffna (021 222 3536)',
-      'WhatsApp Desk: +94 78 859 0402',
+      'Head Showroom: 39, Stanley Road, Jaffna (+94 70 304 3636)',
+      'WhatsApp Desk: +94 70 304 3636',
     ].filter(Boolean);
 
     const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });

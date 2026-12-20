@@ -636,7 +636,7 @@ export default function App() {
               <div style={{ display: 'grid', gap: 8, fontSize: 13.5 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
                   <MapPin size={16} color="var(--caramel)" style={{ flexShrink: 0, marginTop: 3 }} />
-                  <span>Head Showroom: 39, Stanley Road, Jaffna (021 222 3536)</span>
+                  <span>Head Showroom: 39, Stanley Road, Jaffna (+94 70 304 3636)</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
                   <PhoneCall size={16} color="var(--caramel)" style={{ flexShrink: 0, marginTop: 3 }} />
@@ -703,7 +703,7 @@ export default function App() {
                 </div>
                 <p style={{ margin: 0, fontSize: 13, color: 'var(--espresso-soft)', lineHeight: 1.55 }}>
                   Click &quot;Book Now&quot; on any TV, Washer, Fridge or Mega Combo, enter your
-                  name and phone number, and your booking opens directly in WhatsApp (+94 78 859 0402).
+                  name and phone number, and your booking opens directly in WhatsApp (+94 70 304 3636).
                 </p>
               </div>
 
@@ -771,7 +771,7 @@ export default function App() {
               <div>
                 <strong style={{ display: 'block', fontSize: 13.5 }}>After-Sales &amp; WhatsApp</strong>
                 <span style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
-                  Dedicated support on +94 78 859 0402
+                  Dedicated support on +94 70 304 3636
                 </span>
               </div>
             </div>
@@ -835,14 +835,14 @@ export default function App() {
                 <span>Wholesale Tier Discounts</span>
                 <span>Bulk Quote Requests (RFQ)</span>
                 <span>Store Locator &amp; Warranty Vault</span>
-                <span>Direct WhatsApp Orders (+94 78 859 0402)</span>
+                <span>Direct WhatsApp Orders (+94 70 304 3636)</span>
               </div>
             </div>
 
             <div>
               <h4 className="footer-heading">Branches &amp; Newsletter</h4>
               <div style={{ display: 'grid', gap: 6, fontSize: 13, marginBottom: 12 }}>
-                <span>39, Stanley Rd, Jaffna • 021 222 3536</span>
+                <span>39, Stanley Rd, Jaffna • +94 70 304 3636</span>
                 <span>Jaffna: 076 6289 007 • Nelliyadi: 077 6589 007</span>
                 <span>Chavakachcheri: 077 6189 007</span>
               </div>
@@ -886,7 +886,7 @@ export default function App() {
 
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} YK Plaza Electronics. All rights reserved.</span>
-            <span>Jaffna • Chavakachcheri • Nelliyadi • Direct WhatsApp Booking (+94 78 859 0402)</span>
+            <span>Jaffna • Chavakachcheri • Nelliyadi • Direct WhatsApp Booking (+94 70 304 3636)</span>
           </div>
         </div>
       </footer>
@@ -910,7 +910,7 @@ export default function App() {
         isQuickBook
         currentUser={currentUser}
         onOrderComplete={() => {
-          showToast('Booking saved! Sending details with your name to WhatsApp (+94 78 859 0402).');
+          showToast('Booking saved! Sending details with your name to WhatsApp (+94 70 304 3636).');
         }}
       />
 

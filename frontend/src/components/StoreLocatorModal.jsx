@@ -18,8 +18,8 @@ const BRANCHES = [
     type: 'Flagship Plaza',
     city: 'Jaffna',
     address: '39, Stanley Road, Jaffna',
-    phone: '021 222 3536 / 076 6289 007',
-    tel: '+94766289007',
+    phone: '+94 70 304 3636 / 076 6289 007',
+    tel: '+94703043636',
     hours: 'Mon – Sun: 9:00 AM – 8:00 PM',
     services: ['TV & Smart Display Experience Zone', 'Wholesale Dispatch Desk', 'Showroom Pickup'],
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=39+Stanley+Road+Jaffna+Sri+Lanka',
@@ -54,8 +54,8 @@ const BRANCHES = [
     type: 'Service Center',
     city: 'Jaffna',
     address: '39, Stanley Road (Level 2), Jaffna',
-    phone: '021 222 3536 / +94 78 859 0402',
-    tel: '+94212223536',
+    phone: '+94 70 304 3636',
+    tel: '+94703043636',
     hours: 'Mon – Sat: 9:30 AM – 6:00 PM',
     services: ['Official Brand Warranty Claim', 'TV Wall-Mount & Washer Setup', 'Technical Care'],
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=39+Stanley+Road+Jaffna+Sri+Lanka',
@@ -275,7 +275,7 @@ export default function StoreLocatorModal({ isOpen, onClose }) {
                     Call
                   </a>
                   <a
-                    href={`https://wa.me/94788590402?text=${encodeURIComponent(
+                    href={`https://wa.me/94703043636?text=${encodeURIComponent(
                       `Hi YK Plaza (${branch.city} Branch), I would like to inquire about showroom stock & availability.`
                     )}`}
                     target="_blank"

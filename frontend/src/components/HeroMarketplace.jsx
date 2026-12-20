@@ -121,7 +121,7 @@ export default function HeroMarketplace({
                     </div>
                     <div className="hero-metric">
                       <strong>WhatsApp Booking</strong>
-                      <span>Instant confirmation to +94 78 859 0402</span>
+                      <span>Instant confirmation to +94 70 304 3636</span>
                     </div>
                     <div className="hero-metric">
                       <strong>3 Jaffna Branches</strong>
@@ -199,7 +199,7 @@ export default function HeroMarketplace({
               <div className="hub-perk">
                 <MessageCircle size={15} color="#16794B" />
                 <span>
-                  WhatsApp Desk: <strong>+94 78 859 0402</strong>
+                  WhatsApp Desk: <strong>+94 70 304 3636</strong>
                 </span>
               </div>
             </div>

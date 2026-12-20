@@ -13,7 +13,7 @@ async function ensureDefaultUsers() {
     await User.create({
       name: 'YK Plaza Admin',
       email: 'admin@ykplaza.lk',
-      phone: '021 222 3536',
+      phone: '+94 70 304 3636',
       companyName: 'YK Plaza Electronics',
       role: 'admin',
       passwordHash: hashPassword('Admin@123'),

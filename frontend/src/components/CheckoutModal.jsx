@@ -13,8 +13,8 @@ import {
 import { api } from '../services/api';
 import { formatLKR, getTierUnitPrice } from '../utils/format';
 
-const WHATSAPP_NUMBER = '94788590402';
-const WHATSAPP_DISPLAY = '+94 78 859 0402';
+const WHATSAPP_NUMBER = '94703043636';
+const WHATSAPP_DISPLAY = '+94 70 304 3636';
 
 function buildWhatsAppOrderText({
   orderNumber,
@@ -565,7 +565,7 @@ export default function CheckoutModal({
                         }}
                       >
                         <strong>Pickup Point:</strong> YK Plaza Head Showroom — 39, Stanley Road,
-                        Jaffna (021 222 3536). Zero shipping fee.
+                        Jaffna (+94 70 304 3636). Zero shipping fee.
                         <div className="form-field" style={{ marginTop: 10 }}>
                           <label>Pickup Notes (Optional)</label>
                           <input

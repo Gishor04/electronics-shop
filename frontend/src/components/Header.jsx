@@ -155,7 +155,7 @@ export default function Header({
           <div className="top-bar-left">
             <span className="top-bar-pill">
               <MapPin size={13} className="top-bar-accent" />
-              <strong>Hotline:</strong> 021 222 3536 • WhatsApp: +94 78 859 0402
+              <strong>Call &amp; WhatsApp:</strong> +94 70 304 3636
             </span>
 
             <button type="button" className="top-bar-link-btn" onClick={onOpenRfq}>
@@ -339,7 +339,7 @@ export default function Header({
               )}
 
               <a
-                href={`https://wa.me/94788590402?text=${encodeURIComponent(
+                href={`https://wa.me/94703043636?text=${encodeURIComponent(
                   'Hi YK Plaza Electronics, I would like to inquire about showroom products & offers.'
                 )}`}
                 target="_blank"

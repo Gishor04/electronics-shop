@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MessageCircle, X, Send } from 'lucide-react';
 
-const WHATSAPP_NUMBER = '94788590402';
+const WHATSAPP_NUMBER = '94703043636';
 
 const QUICK_TOPICS = [
   'Check product availability & showroom price',
@@ -50,7 +50,7 @@ export default function FloatingWhatsAppWidget({ currentUser, hasCompareTray }) 
                 YK Plaza WhatsApp Desk
               </div>
               <div style={{ fontSize: 11.5, color: 'var(--espresso-muted)' }}>
-                Online Support • +94 78 859 0402
+                Online Support • +94 70 304 3636
               </div>
             </div>
             <button
