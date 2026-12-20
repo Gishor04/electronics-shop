@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MessageCircle, X, Send } from 'lucide-react';
+import { MessageCircle, X, Send, Instagram, Facebook } from 'lucide-react';
 
 const WHATSAPP_NUMBER = '94703043636';
 
@@ -124,6 +124,33 @@ export default function FloatingWhatsAppWidget({ currentUser, hasCompareTray }) 
             <Send size={14} />
             Chat on WhatsApp
           </button>
+        </div>
+      )}
+
+      {!open && (
+        <div className="social-float-stack">
+          <a
+            href="https://www.instagram.com/ykplazajaffna?cnvx=MTV5c2x1dDFyenE2YQ=="
+            target="_blank"
+            rel="noreferrer"
+            className="social-float-btn instagram"
+            aria-label="Follow YK Plaza Jaffna on Instagram"
+            title="Instagram"
+          >
+            <Instagram size={18} />
+            <span className="wa-float-label">Instagram</span>
+          </a>
+          <a
+            href="https://www.facebook.com/share/r/1DpbshhTYj/?mibextid=wwXIfr"
+            target="_blank"
+            rel="noreferrer"
+            className="social-float-btn facebook"
+            aria-label="Follow YK Plaza on Facebook"
+            title="Facebook"
+          >
+            <Facebook size={18} />
+            <span className="wa-float-label">Facebook</span>
+          </a>
         </div>
       )}
 

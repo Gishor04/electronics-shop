@@ -569,7 +569,7 @@ export default function CheckoutModal({
                         <div className="form-field" style={{ marginTop: 10 }}>
                           <label>Pickup Notes (Optional)</label>
                           <input
-                            placeholder="Preferred pickup branch or time"
+                            placeholder="Preferred pickup time or notes"
                             value={customer.notes}
                             onChange={(e) =>
                               setCustomer((c) => ({ ...c, notes: e.target.value }))

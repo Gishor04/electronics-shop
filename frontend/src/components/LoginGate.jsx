@@ -176,7 +176,7 @@ export default function LoginGate({ onAuthSuccess, theme, onChangeTheme }) {
                       fontWeight: 700,
                     }}
                   >
-                    Jaffna • Chavakachcheri • Nelliyadi
+                    39, Stanley Road, Jaffna
                   </div>
                 </div>
               </div>

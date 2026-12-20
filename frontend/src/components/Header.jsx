@@ -14,8 +14,6 @@ import {
   Shield,
   Package,
   LogOut,
-  Instagram,
-  Facebook,
 } from 'lucide-react';
 
 const SUB_TYPE_GROUPS = {
@@ -165,36 +163,11 @@ export default function Header({
 
             <button type="button" className="top-bar-link-btn" onClick={onOpenBranches}>
               <MapPin size={12} className="top-bar-accent" />
-              Branches &amp; Store Locator
+              Showroom &amp; Store Locator
             </button>
           </div>
 
           <div className="top-bar-right">
-            <div className="top-bar-social">
-              <a
-                href="https://www.instagram.com/ykplazajaffna?cnvx=MTV5c2x1dDFyenE2YQ=="
-                target="_blank"
-                rel="noreferrer"
-                className="top-bar-social-link instagram"
-                aria-label="YK Plaza Jaffna on Instagram"
-                title="Follow us on Instagram"
-              >
-                <Instagram size={13} />
-                <span>Instagram</span>
-              </a>
-              <a
-                href="https://www.facebook.com/share/r/1DpbshhTYj/?mibextid=wwXIfr"
-                target="_blank"
-                rel="noreferrer"
-                className="top-bar-social-link facebook"
-                aria-label="YK Plaza on Facebook"
-                title="Follow us on Facebook"
-              >
-                <Facebook size={13} />
-                <span>Facebook</span>
-              </a>
-            </div>
-
             <div className="theme-switcher" title="Switch Store Colour Theme">
               <Palette size={12} color="#F4B956" style={{ marginLeft: 4 }} />
               {[

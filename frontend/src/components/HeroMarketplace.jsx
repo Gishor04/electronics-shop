@@ -124,8 +124,8 @@ export default function HeroMarketplace({
                       <span>Instant confirmation to +94 70 304 3636</span>
                     </div>
                     <div className="hero-metric">
-                      <strong>3 Jaffna Branches</strong>
-                      <span>Stanley Rd • Chavakachcheri • Nelliyadi</span>
+                      <strong>Jaffna Showroom</strong>
+                      <span>39, Stanley Road, Jaffna</span>
                     </div>
                   </div>
                 </div>

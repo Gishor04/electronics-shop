@@ -14,39 +14,15 @@ import {
 const BRANCHES = [
   {
     id: 'jaffna-hq',
-    name: 'YK Plaza Head Showroom & Flagship',
+    name: 'YK Plaza Flagship Showroom — Jaffna',
     type: 'Flagship Plaza',
     city: 'Jaffna',
     address: '39, Stanley Road, Jaffna',
-    phone: '+94 70 304 3636 / 076 6289 007',
+    phone: '+94 70 304 3636',
     tel: '+94703043636',
     hours: 'Mon – Sun: 9:00 AM – 8:00 PM',
     services: ['TV & Smart Display Experience Zone', 'Wholesale Dispatch Desk', 'Showroom Pickup'],
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=39+Stanley+Road+Jaffna+Sri+Lanka',
-  },
-  {
-    id: 'chavakachcheri',
-    name: 'YK Plaza Chavakachcheri Branch',
-    type: 'Regional Showroom',
-    city: 'Chavakachcheri',
-    address: 'Kandy Road, Chavakachcheri Town, Jaffna',
-    phone: '077 6189 007',
-    tel: '+94776189007',
-    hours: 'Mon – Sun: 9:00 AM – 7:30 PM',
-    services: ['Mega Combo Offers', 'Washers & Refrigerators', 'Home Delivery Hub'],
-    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Chavakachcheri+Jaffna+Sri+Lanka',
-  },
-  {
-    id: 'nelliyadi',
-    name: 'YK Plaza Nelliyadi Branch',
-    type: 'Regional Showroom',
-    city: 'Nelliyadi',
-    address: 'Point Pedro Road, Nelliyadi, Jaffna',
-    phone: '077 6589 007',
-    tel: '+94776589007',
-    hours: 'Mon – Sun: 9:00 AM – 7:30 PM',
-    services: ['Inverter Appliances', 'Dealer Pickup Point', 'Local Delivery'],
-    mapUrl: 'https://www.google.com/maps/search/?api=1&query=Nelliyadi+Jaffna+Sri+Lanka',
   },
   {
     id: 'service-center',
@@ -62,7 +38,7 @@ const BRANCHES = [
   },
 ];
 
-const TYPES = ['All', 'Flagship Plaza', 'Regional Showroom', 'Service Center'];
+const TYPES = ['All', 'Flagship Plaza', 'Service Center'];
 
 export default function StoreLocatorModal({ isOpen, onClose }) {
   const [selectedType, setSelectedType] = useState('All');
@@ -104,9 +80,9 @@ export default function StoreLocatorModal({ isOpen, onClose }) {
               <MapPin size={20} />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: 18 }}>YK Plaza Showrooms &amp; Store Locator</h3>
+              <h3 style={{ margin: 0, fontSize: 18 }}>YK Plaza Jaffna Showroom &amp; Store Locator</h3>
               <span style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
-                Find our Jaffna branches, pickup points &amp; authorized service desk
+                Visit our Jaffna flagship showroom, pickup desk &amp; authorized service center
               </span>
             </div>
           </div>

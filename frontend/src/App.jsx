@@ -631,20 +631,16 @@ export default function App() {
               <p style={{ color: 'var(--espresso-soft)', fontSize: 14.5, margin: '0 0 16px' }}>
                 Recognized as an All-Island Top Dealer by Samsung, Panasonic, Singer &amp; Innovex
                 (2025–2026). Every product is backed by genuine showroom stock, official warranty
-                cards, and islandwide service across Jaffna, Chavakachcheri &amp; Nelliyadi.
+                cards, and islandwide service from our flagship Jaffna showroom.
               </p>
               <div style={{ display: 'grid', gap: 8, fontSize: 13.5 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
                   <MapPin size={16} color="var(--caramel)" style={{ flexShrink: 0, marginTop: 3 }} />
-                  <span>Head Showroom: 39, Stanley Road, Jaffna (+94 70 304 3636)</span>
+                  <span>Showroom: 39, Stanley Road, Jaffna</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
                   <PhoneCall size={16} color="var(--caramel)" style={{ flexShrink: 0, marginTop: 3 }} />
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px' }}>
-                    <span style={{ whiteSpace: 'nowrap' }}>Jaffna: 076 6289 007</span>
-                    <span style={{ whiteSpace: 'nowrap' }}>Chavakachcheri: 077 6189 007</span>
-                    <span style={{ whiteSpace: 'nowrap' }}>Nelliyadi: 077 6589 007</span>
-                  </div>
+                  <span style={{ whiteSpace: 'nowrap' }}>Call &amp; WhatsApp: +94 70 304 3636</span>
                 </div>
               </div>
             </div>
@@ -676,8 +672,7 @@ export default function App() {
                   <strong style={{ fontSize: 14.5 }}>Where can I visit a YK Plaza showroom?</strong>
                 </div>
                 <p style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--espresso-soft)', lineHeight: 1.55 }}>
-                  Visit our Flagship Store at 39, Stanley Road, Jaffna, or our Chavakachcheri and
-                  Nelliyadi branches open daily from 9:00 AM.
+                  Visit our Flagship Showroom at 39, Stanley Road, Jaffna — open daily from 9:00 AM.
                 </p>
                 <button
                   type="button"
@@ -792,8 +787,7 @@ export default function App() {
               </div>
               <p style={{ fontSize: 13, lineHeight: 1.6, margin: 0, opacity: 0.82 }}>
                 Direct retail &amp; wholesale showroom stock for LED &amp; 4K Smart TVs,
-                Washing Machines, and Inverter Refrigerators across Jaffna, Chavakachcheri &amp;
-                Nelliyadi.
+                Washing Machines, and Inverter Refrigerators at our Jaffna flagship showroom.
               </p>
               <div className="footer-social-row">
                 <a
@@ -840,11 +834,11 @@ export default function App() {
             </div>
 
             <div>
-              <h4 className="footer-heading">Branches &amp; Newsletter</h4>
+              <h4 className="footer-heading">Jaffna Showroom &amp; Newsletter</h4>
               <div style={{ display: 'grid', gap: 6, fontSize: 13, marginBottom: 12 }}>
-                <span>39, Stanley Rd, Jaffna • +94 70 304 3636</span>
-                <span>Jaffna: 076 6289 007 • Nelliyadi: 077 6589 007</span>
-                <span>Chavakachcheri: 077 6189 007</span>
+                <span>39, Stanley Road, Jaffna</span>
+                <span>Call &amp; WhatsApp: +94 70 304 3636</span>
+                <span>Open Daily: 9:00 AM – 8:00 PM</span>
               </div>
               <form
                 onSubmit={(e) => {
@@ -886,7 +880,7 @@ export default function App() {
 
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} YK Plaza Electronics. All rights reserved.</span>
-            <span>Jaffna • Chavakachcheri • Nelliyadi • Direct WhatsApp Booking (+94 70 304 3636)</span>
+            <span>39, Stanley Road, Jaffna • Direct WhatsApp Booking (+94 70 304 3636)</span>
           </div>
         </div>
       </footer>
