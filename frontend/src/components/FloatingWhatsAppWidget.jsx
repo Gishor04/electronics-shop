@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MessageCircle, X, Send, Instagram, Facebook } from 'lucide-react';
+import { MessageCircle, X, Send, Instagram, Facebook, Share2 } from 'lucide-react';
 
 const WHATSAPP_NUMBER = '94703043636';
 
@@ -12,6 +12,7 @@ const QUICK_TOPICS = [
 
 export default function FloatingWhatsAppWidget({ currentUser, hasCompareTray }) {
   const [open, setOpen] = useState(false);
+  const [socialOpen, setSocialOpen] = useState(false);
   const [name, setName] = useState(currentUser?.name || '');
   const [topic, setTopic] = useState(QUICK_TOPICS[0]);
 
@@ -127,13 +128,14 @@ export default function FloatingWhatsAppWidget({ currentUser, hasCompareTray }) 
         </div>
       )}
 
-      {!open && (
-        <div className="social-float-stack">
+      {!open && socialOpen && (
+        <div className="social-float-stack" role="region" aria-label="YK Plaza Social Links">
           <a
             href="https://www.instagram.com/ykplazajaffna?cnvx=MTV5c2x1dDFyenE2YQ=="
             target="_blank"
             rel="noreferrer"
-            className="social-float-btn instagram"
+            className="social-float-btn instagram social-pop-item"
+            style={{ animationDelay: '0.06s' }}
             aria-label="Follow YK Plaza Jaffna on Instagram"
             title="Instagram"
           >
@@ -144,7 +146,8 @@ export default function FloatingWhatsAppWidget({ currentUser, hasCompareTray }) 
             href="https://www.facebook.com/share/r/1DpbshhTYj/?mibextid=wwXIfr"
             target="_blank"
             rel="noreferrer"
-            className="social-float-btn facebook"
+            className="social-float-btn facebook social-pop-item"
+            style={{ animationDelay: '0s' }}
             aria-label="Follow YK Plaza on Facebook"
             title="Facebook"
           >
@@ -154,11 +157,27 @@ export default function FloatingWhatsAppWidget({ currentUser, hasCompareTray }) 
         </div>
       )}
 
+      {!open && (
+        <button
+          type="button"
+          className={`social-toggle-btn ${socialOpen ? 'is-open' : ''}`}
+          aria-label={socialOpen ? 'Hide social media links' : 'Show Instagram & Facebook links'}
+          aria-expanded={socialOpen}
+          onClick={() => setSocialOpen((s) => !s)}
+        >
+          {socialOpen ? <X size={18} /> : <Share2 size={18} />}
+          <span className="wa-float-label">{socialOpen ? 'Close Links' : 'Follow Us'}</span>
+        </button>
+      )}
+
       <button
         type="button"
         className="wa-float-btn"
         aria-label="Chat with us on WhatsApp"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          setOpen((o) => !o);
+          setSocialOpen(false);
+        }}
       >
         <MessageCircle size={20} />
         <span className="wa-float-label">Chat with us</span>

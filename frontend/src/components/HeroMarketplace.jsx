@@ -9,6 +9,7 @@ import {
   Scale,
   QrCode,
   ArrowRight,
+  CheckCircle2,
 } from 'lucide-react';
 
 export default function HeroMarketplace({
@@ -80,57 +81,64 @@ export default function HeroMarketplace({
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                         />
                       </div>
-                      <div className="hero-eyebrow">
+                      <div className="hero-eyebrow hero-anim hero-anim-1">
                         <Award size={14} />
-                        YK Plaza Jaffna • All-Island Top Dealer &amp; Direct Stock
+                        YK Plaza Jaffna • Trusted Showroom Since 2011
                       </div>
                     </div>
 
-                    <h1 className="hero-title">
+                    <h1 className="hero-title hero-anim hero-anim-2">
                       TVs, Washing Machines &amp; Refrigerators — Direct Showroom Stock
                     </h1>
-                    <p className="hero-desc">
-                      Browse 5 exclusive Red Offer Mega Combos and 100 verified in-stock TVs, Washers
-                      &amp; Fridges across Samsung, Innovex, Hisense, LG, Panasonic &amp; Candy. Book
-                      any item instantly on WhatsApp with your name.
-                    </p>
 
-                    <div className="hero-cta-row">
-                      <button
-                        type="button"
-                        className="btn-primary-caramel"
-                        onClick={onJumpToFlashDeals}
-                      >
-                        Explore Mega Combo Offers
-                        <ChevronRight size={16} />
-                      </button>
-                      <button
-                        type="button"
-                        className="btn-secondary-ivory"
-                        onClick={onJumpToCatalog}
-                      >
-                        Browse 105 Products
-                      </button>
+                    <div className="hero-intro-block hero-anim hero-anim-3">
+                      <p className="hero-desc">
+                        Serving families, resellers, and corporate buyers from{' '}
+                        <strong>39, Stanley Road, Jaffna</strong> since 2011, YK Plaza is recognized
+                        as an <strong>All-Island Top Dealer</strong> by Samsung, Panasonic, Singer,
+                        and Innovex (2025–2026). Every TV, washing machine, refrigerator, and Mega
+                        Combo includes genuine showroom stock, official brand warranty cards,
+                        technician support, and instant WhatsApp booking on{' '}
+                        <strong>+94 70 304 3636</strong>.
+                      </p>
+
+                      <div className="hero-highlights">
+                        <span className="hero-highlight-pill">
+                          <CheckCircle2 size={13} />
+                          Since 2011 • Jaffna Flagship
+                        </span>
+                        <span className="hero-highlight-pill">
+                          <CheckCircle2 size={13} />
+                          Official Brand Warranty
+                        </span>
+                        <span className="hero-highlight-pill">
+                          <CheckCircle2 size={13} />
+                          Free Delivery Above Rs. 75,000
+                        </span>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="hero-metrics">
-                    <div className="hero-metric">
-                      <strong>105 Live Items</strong>
-                      <span>5 Mega Combos + 100 TVs, Washers &amp; Fridges</span>
-                    </div>
-                    <div className="hero-metric">
-                      <strong>WhatsApp Booking</strong>
-                      <span>Instant confirmation to +94 70 304 3636</span>
-                    </div>
-                    <div className="hero-metric">
-                      <strong>Jaffna Showroom</strong>
-                      <span>39, Stanley Road, Jaffna</span>
-                    </div>
+                  <div className="hero-cta-row hero-cta-bottom hero-anim hero-anim-4">
+                    <button
+                      type="button"
+                      className="btn-primary-caramel"
+                      onClick={onJumpToFlashDeals}
+                    >
+                      Explore Mega Combo Offers
+                      <ChevronRight size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-secondary-ivory"
+                      onClick={onJumpToCatalog}
+                    >
+                      Browse Products
+                    </button>
                   </div>
                 </div>
 
-                <div className="hero-poster-card">
+                <div className="hero-poster-card hero-anim hero-anim-3">
                   <img
                     src="/images/yk-plaza-showcase.jpg"
                     alt="YK Plaza Home Appliances & Furniture — Authorized Dealers"
