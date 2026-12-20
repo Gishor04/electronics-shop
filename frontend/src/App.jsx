@@ -16,6 +16,8 @@ import {
   Award,
   HelpCircle,
   Send,
+  Instagram,
+  Facebook,
 } from 'lucide-react';
 import Header from './components/Header';
 import HeroMarketplace from './components/HeroMarketplace';
@@ -793,6 +795,28 @@ export default function App() {
                 Washing Machines, and Inverter Refrigerators across Jaffna, Chavakachcheri &amp;
                 Nelliyadi.
               </p>
+              <div className="footer-social-row">
+                <a
+                  href="https://www.instagram.com/ykplazajaffna?cnvx=MTV5c2x1dDFyenE2YQ=="
+                  target="_blank"
+                  rel="noreferrer"
+                  className="footer-social-link instagram"
+                  aria-label="Follow YK Plaza Jaffna on Instagram"
+                >
+                  <Instagram size={15} />
+                  <span>Instagram</span>
+                </a>
+                <a
+                  href="https://www.facebook.com/share/r/1DpbshhTYj/?mibextid=wwXIfr"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="footer-social-link facebook"
+                  aria-label="Follow YK Plaza on Facebook"
+                >
+                  <Facebook size={15} />
+                  <span>Facebook</span>
+                </a>
+              </div>
             </div>
 
             <div>

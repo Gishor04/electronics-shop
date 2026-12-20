@@ -59,73 +59,82 @@ export default function HeroMarketplace({
                 className="hero-bg-photo"
               />
               <div className="hero-gradient" />
-              <div className="hero-content">
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                    <div
-                      style={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: 10,
-                        overflow: 'hidden',
-                        border: '1.5px solid rgba(255,255,255,0.45)',
-                        background: '#FFFFFF',
-                        flexShrink: 0,
-                      }}
-                    >
-                      <img
-                        src="/images/yk-plaza-logo.jpg"
-                        alt="YK Plaza"
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      />
+              <div className="hero-content hero-banner-layout">
+                <div className="hero-text-col">
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                      <div
+                        style={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: 10,
+                          overflow: 'hidden',
+                          border: '1.5px solid rgba(255,255,255,0.45)',
+                          background: '#FFFFFF',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <img
+                          src="/images/yk-plaza-logo.jpg"
+                          alt="YK Plaza"
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        />
+                      </div>
+                      <div className="hero-eyebrow">
+                        <Award size={14} />
+                        YK Plaza Jaffna • All-Island Top Dealer &amp; Direct Stock
+                      </div>
                     </div>
-                    <div className="hero-eyebrow">
-                      <Award size={14} />
-                      YK Plaza Jaffna • All-Island Top Dealer &amp; Direct Stock
+
+                    <h1 className="hero-title">
+                      TVs, Washing Machines &amp; Refrigerators — Direct Showroom Stock
+                    </h1>
+                    <p className="hero-desc">
+                      Browse 5 exclusive Red Offer Mega Combos and 100 verified in-stock TVs, Washers
+                      &amp; Fridges across Samsung, Innovex, Hisense, LG, Panasonic &amp; Candy. Book
+                      any item instantly on WhatsApp with your name.
+                    </p>
+
+                    <div className="hero-cta-row">
+                      <button
+                        type="button"
+                        className="btn-primary-caramel"
+                        onClick={onJumpToFlashDeals}
+                      >
+                        Explore Mega Combo Offers
+                        <ChevronRight size={16} />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-secondary-ivory"
+                        onClick={onJumpToCatalog}
+                      >
+                        Browse 105 Products
+                      </button>
                     </div>
                   </div>
 
-                  <h1 className="hero-title">
-                    TVs, Washing Machines &amp; Refrigerators — Direct Showroom Stock
-                  </h1>
-                  <p className="hero-desc">
-                    Browse 5 exclusive Red Offer Mega Combos and 100 verified in-stock TVs, Washers
-                    &amp; Fridges across Samsung, Innovex, Hisense, LG, Panasonic &amp; Candy. Book
-                    any item instantly on WhatsApp with your name.
-                  </p>
-
-                  <div className="hero-cta-row">
-                    <button
-                      type="button"
-                      className="btn-primary-caramel"
-                      onClick={onJumpToFlashDeals}
-                    >
-                      Explore Mega Combo Offers
-                      <ChevronRight size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-secondary-ivory"
-                      onClick={onJumpToCatalog}
-                    >
-                      Browse 105 Products
-                    </button>
+                  <div className="hero-metrics">
+                    <div className="hero-metric">
+                      <strong>105 Live Items</strong>
+                      <span>5 Mega Combos + 100 TVs, Washers &amp; Fridges</span>
+                    </div>
+                    <div className="hero-metric">
+                      <strong>WhatsApp Booking</strong>
+                      <span>Instant confirmation to +94 78 859 0402</span>
+                    </div>
+                    <div className="hero-metric">
+                      <strong>3 Jaffna Branches</strong>
+                      <span>Stanley Rd • Chavakachcheri • Nelliyadi</span>
+                    </div>
                   </div>
                 </div>
 
-                <div className="hero-metrics">
-                  <div className="hero-metric">
-                    <strong>105 Live Items</strong>
-                    <span>5 Mega Combos + 100 TVs, Washers &amp; Fridges</span>
-                  </div>
-                  <div className="hero-metric">
-                    <strong>WhatsApp Booking</strong>
-                    <span>Instant confirmation to +94 78 859 0402</span>
-                  </div>
-                  <div className="hero-metric">
-                    <strong>3 Jaffna Branches</strong>
-                    <span>Stanley Rd • Chavakachcheri • Nelliyadi</span>
-                  </div>
+                <div className="hero-poster-card">
+                  <img
+                    src="/images/yk-plaza-showcase.jpg"
+                    alt="YK Plaza Home Appliances & Furniture — Authorized Dealers"
+                  />
                 </div>
               </div>
             </div>
