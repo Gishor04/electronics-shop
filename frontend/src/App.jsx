@@ -146,13 +146,29 @@ export default function App() {
       const serverSort = ['popular', 'price_asc', 'price_desc', 'rating'].includes(sortBy)
         ? sortBy
         : 'popular';
-      const data = await api.getProducts({
+      let data = await api.getProducts({
         q: appliedSearch,
         category: selectedCategory,
         brand: selectedBrand,
         sort: serverSort,
-        limit: 120,
+        limit: 150,
       });
+
+      if (appliedSearch.trim() && selectedCategory !== 'All' && !(data.products || []).length) {
+        const allData = await api.getProducts({
+          q: appliedSearch,
+          category: 'All',
+          brand: selectedBrand,
+          sort: serverSort,
+          limit: 150,
+        });
+        if ((allData.products || []).length > 0) {
+          data = allData;
+          setSelectedCategory('All');
+          showToast(`Showing matches across All Categories for "${appliedSearch.trim()}"`);
+        }
+      }
+
       setProducts(data.products || []);
       if (data.brands?.length) {
         setBrands(data.brands);
@@ -276,7 +292,12 @@ export default function App() {
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onSearchSubmit={() => {
-          setAppliedSearch(searchQuery);
+          const clean = searchQuery.trim();
+          setAppliedSearch(clean);
+          setShowSavedOnly(false);
+          if (clean && typeof window !== 'undefined' && window.innerWidth <= 640 && selectedCategory !== 'All') {
+            setSelectedCategory('All');
+          }
           catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }}
         selectedCategory={selectedCategory}
@@ -341,6 +362,28 @@ export default function App() {
                 <p className="section-sub">
                   Showing {paginatedProducts.length} of {visibleProducts.length} product(s) • Click
                   any item for specs &amp; instant WhatsApp booking
+                  {appliedSearch.trim() && selectedCategory !== 'All' && (
+                    <>
+                      {' '}
+                      •{' '}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCategory('All')}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          padding: 0,
+                          color: 'var(--caramel)',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          textDecoration: 'underline',
+                          fontSize: 'inherit',
+                        }}
+                      >
+                        Search All Categories →
+                      </button>
+                    </>
+                  )}
                 </p>
               </div>
 
@@ -637,7 +680,7 @@ export default function App() {
                   <strong style={{ fontSize: 14.5 }}>Where can I visit a YK Plaza showroom?</strong>
                 </div>
                 <p style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--espresso-soft)', lineHeight: 1.55 }}>
-                  Visit our Flagship Showroom at 39, Stanley Road, Jaffna — open daily from 9:00 AM.
+                  Visit our Flagship Showroom at 39, Stanley Road, Jaffna — open Mon – Sat, 8:00 AM – 8:00 PM (Sunday Closed).
                 </p>
                 <button
                   type="button"
@@ -766,7 +809,7 @@ export default function App() {
                   <span>Instagram</span>
                 </a>
                 <a
-                  href="https://www.facebook.com/share/r/1DpbshhTYj/?mibextid=wwXIfr"
+                  href="https://www.facebook.com/share/19BoeuY74n/?mibextid=wwXIfr"
                   target="_blank"
                   rel="noreferrer"
                   className="footer-social-link facebook"
@@ -815,7 +858,7 @@ export default function App() {
               <div style={{ display: 'grid', gap: 6, fontSize: 13, marginBottom: 12 }}>
                 <span>39, Stanley Road, Jaffna</span>
                 <span>Call &amp; WhatsApp: +94 70 304 3636</span>
-                <span>Open Daily: 9:00 AM – 8:00 PM</span>
+                <span>Mon – Sat: 8:00 AM – 8:00 PM • Sun: Closed</span>
               </div>
               <form
                 onSubmit={(e) => {

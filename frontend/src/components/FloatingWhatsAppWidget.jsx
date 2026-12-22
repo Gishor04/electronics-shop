@@ -150,7 +150,7 @@ export default function FloatingWhatsAppWidget({ currentUser, hasCompareTray }) 
             <span className="wa-float-label">Instagram</span>
           </a>
           <a
-            href="https://www.facebook.com/share/r/1DpbshhTYj/?mibextid=wwXIfr"
+            href="https://www.facebook.com/share/19BoeuY74n/?mibextid=wwXIfr"
             target="_blank"
             rel="noreferrer"
             className="social-float-btn facebook social-pop-item"

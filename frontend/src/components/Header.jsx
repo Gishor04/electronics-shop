@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Search,
+  X,
   ShieldCheck,
   MapPin,
   Heart,
@@ -40,7 +41,6 @@ const SUB_TYPE_GROUPS = {
     { label: 'Samsung 32" Smart TV 7-in-1 Combo', q: 'Samsung 32' },
     { label: 'Candy 10.5kg 6-in-1 Laundry Combo', q: 'Candy' },
     { label: 'LMG 9kg 6-in-1 Laundry Combo', q: 'LMG' },
-    { label: 'Innovex DDN 240 5-in-1 Home Combo', q: 'DDN 240' },
     { label: 'Intex & Akita 10-in-1 Kitchen Combo', q: 'Kitchen' },
   ],
 };
@@ -60,6 +60,7 @@ export default function Header({
   showSavedOnly,
   onToggleSavedOnly,
   onOpenBranches,
+  onOpenProduct,
   currentUser,
   onOpenAuth,
   onLogout,
@@ -70,7 +71,9 @@ export default function Header({
 }) {
   const [openMenu, setOpenMenu] = useState(null); // 'categories' | 'brands' | null
   const [hoveredCat, setHoveredCat] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
   const navRef = useRef(null);
+  const searchInputRef = useRef(null);
 
   const categoryEntries = useMemo(() => {
     const map = new Map();
@@ -121,10 +124,14 @@ export default function Header({
     function handleOutside(e) {
       if (navRef.current && !navRef.current.contains(e.target)) {
         setOpenMenu(null);
+        setSearchFocused(false);
       }
     }
     function handleEsc(e) {
-      if (e.key === 'Escape') setOpenMenu(null);
+      if (e.key === 'Escape') {
+        setOpenMenu(null);
+        setSearchFocused(false);
+      }
     }
     document.addEventListener('mousedown', handleOutside);
     document.addEventListener('keydown', handleEsc);
@@ -134,6 +141,55 @@ export default function Header({
     };
   }, []);
 
+  const liveMatches = useMemo(() => {
+    const trimmed = searchQuery.trim().toLowerCase();
+    if (trimmed.length < 2) return null;
+    const tokens = trimmed.split(/\s+/).filter(Boolean);
+    if (!tokens.length) return null;
+
+    const allMatchedProducts = menuProducts.filter((p) => {
+      const hay = [
+        p.title,
+        p.brand,
+        p.category,
+        p.subCategory,
+        p.description,
+        p.sku,
+        ...(p.tags || []),
+        ...(p.highlights || []),
+        ...(p.specs || []).flatMap((s) => [s?.label, s?.value]),
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return tokens.every((tok) => hay.includes(tok));
+    });
+
+    const inCatProducts =
+      selectedCategory !== 'All'
+        ? allMatchedProducts.filter((p) => p.category === selectedCategory)
+        : allMatchedProducts;
+
+    const useGlobalFallback = selectedCategory !== 'All' && inCatProducts.length === 0;
+    const displayProducts = (useGlobalFallback ? allMatchedProducts : inCatProducts).slice(0, 6);
+
+    const matchedCategories = categoryEntries.filter((c) =>
+      tokens.every((tok) => c.name.toLowerCase().includes(tok))
+    );
+    const matchedBrands = allBrandEntries.filter((b) =>
+      tokens.every((tok) => b.brand.toLowerCase().includes(tok))
+    );
+
+    return {
+      totalInCategory: inCatProducts.length,
+      totalAll: allMatchedProducts.length,
+      useGlobalFallback,
+      products: displayProducts,
+      categories: matchedCategories.slice(0, 3),
+      brands: matchedBrands.slice(0, 5),
+    };
+  }, [searchQuery, menuProducts, selectedCategory, categoryEntries, allBrandEntries]);
+
   function openProductsInPage(category = 'All', brand = 'All', q = '') {
     if (onQuickFilter) {
       onQuickFilter({ category, brand, q });
@@ -142,6 +198,7 @@ export default function Header({
       if (brand !== 'All') onSelectBrand(brand);
     }
     setOpenMenu(null);
+    setSearchFocused(false);
   }
 
   return (
@@ -205,44 +262,164 @@ export default function Header({
               </div>
             </button>
 
-            <form
-              className="search-shell"
-              onSubmit={(e) => {
-                e.preventDefault();
-                onSearchSubmit();
-                setOpenMenu(null);
-              }}
-            >
-              <select
-                className="search-cat-select"
-                value={selectedCategory}
-                onChange={(e) => onSelectCategory(e.target.value)}
-                aria-label="Filter by category"
+            <div className="search-wrap-anchor">
+              <form
+                className="search-shell"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  searchInputRef.current?.blur();
+                  setSearchFocused(false);
+                  setOpenMenu(null);
+                  onSearchSubmit();
+                }}
               >
-                <option value="All">All Categories</option>
-                {categoryEntries.map((cat) => (
-                  <option key={cat.name} value={cat.name}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
+                <select
+                  className="search-cat-select"
+                  value={selectedCategory}
+                  onChange={(e) => onSelectCategory(e.target.value)}
+                  aria-label="Filter by category"
+                >
+                  <option value="All">All Categories</option>
+                  {categoryEntries.map((cat) => (
+                    <option key={cat.name} value={cat.name}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
 
-              <div className="search-input-wrap">
-                <Search size={17} color="var(--espresso-muted)" />
-                <input
-                  type="text"
-                  className="search-input"
-                  placeholder="Search Samsung, Innovex, Hisense, Candy, LMG, MX..."
-                  value={searchQuery}
-                  onChange={(e) => onSearchChange(e.target.value)}
-                />
-              </div>
+                <div className="search-input-wrap">
+                  <Search size={17} color="var(--espresso-muted)" />
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    className="search-input"
+                    placeholder="Search TV, Washing Machine, Refrigerator, Mega Combo, Samsung, LG..."
+                    value={searchQuery}
+                    onFocus={() => setSearchFocused(true)}
+                    onChange={(e) => {
+                      onSearchChange(e.target.value);
+                      setSearchFocused(true);
+                    }}
+                    aria-label="Search electronics catalog"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      className="search-clear-btn"
+                      aria-label="Clear search"
+                      onClick={() => {
+                        onSearchChange('');
+                        searchInputRef.current?.focus();
+                      }}
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
 
-              <button type="submit" className="search-submit-btn">
-                <Search size={15} />
-                Search
-              </button>
-            </form>
+                <button type="submit" className="search-submit-btn">
+                  <Search size={15} />
+                  Search
+                </button>
+              </form>
+
+              {searchFocused && liveMatches && (
+                <div className="search-live-dropdown" role="listbox" aria-label="Live search suggestions">
+                  {(liveMatches.categories.length > 0 || liveMatches.brands.length > 0) && (
+                    <div className="search-live-chips">
+                      {liveMatches.categories.map((c) => (
+                        <button
+                          key={`cat-${c.name}`}
+                          type="button"
+                          className="search-live-chip category"
+                          onClick={() => openProductsInPage(c.name, 'All', '')}
+                        >
+                          Category: {c.name} ({c.count})
+                        </button>
+                      ))}
+                      {liveMatches.brands.map((b) => (
+                        <button
+                          key={`brand-${b.brand}`}
+                          type="button"
+                          className="search-live-chip brand"
+                          onClick={() => openProductsInPage('All', b.brand, '')}
+                        >
+                          Brand: {b.brand} ({b.count})
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {liveMatches.useGlobalFallback && liveMatches.totalAll > 0 && (
+                    <div className="search-live-notice">
+                      No matches inside {selectedCategory} — showing store-wide matches:
+                    </div>
+                  )}
+
+                  {liveMatches.products.length > 0 ? (
+                    <>
+                      <div className="search-live-list">
+                        {liveMatches.products.map((p) => (
+                          <button
+                            key={p._id || p.sku}
+                            type="button"
+                            className="search-live-item"
+                            onClick={() => {
+                              setSearchFocused(false);
+                              setOpenMenu(null);
+                              if (onOpenProduct) {
+                                onOpenProduct(p);
+                              } else {
+                                openProductsInPage('All', 'All', p.title);
+                              }
+                            }}
+                          >
+                            <img
+                              src={p.images?.[0] || '/images/products/smart-tv.jpg'}
+                              alt={p.title}
+                              className="search-live-thumb"
+                            />
+                            <div className="search-live-meta">
+                              <span className="search-live-title">{p.title}</span>
+                              <span className="search-live-sub">
+                                {p.brand} • {p.category}
+                              </span>
+                            </div>
+                            <span className="search-live-price">
+                              Rs. {Number(p.price).toLocaleString()}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        className="search-live-footer-btn"
+                        onClick={() => {
+                          if (liveMatches.useGlobalFallback) {
+                            openProductsInPage('All', 'All', searchQuery.trim());
+                          } else {
+                            setSearchFocused(false);
+                            onSearchSubmit();
+                          }
+                        }}
+                      >
+                        <Search size={13} />
+                        View all{' '}
+                        {liveMatches.useGlobalFallback
+                          ? liveMatches.totalAll
+                          : liveMatches.totalInCategory}{' '}
+                        matching product(s) →
+                      </button>
+                    </>
+                  ) : (
+                    <div className="search-live-empty">
+                      No matching products found for “{searchQuery.trim()}”. Try another model,
+                      category, or brand.
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
 
             <div className="header-actions">
               <button

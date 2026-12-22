@@ -70,15 +70,24 @@ router.get('/', async (req, res) => {
     if (!isDbConnected()) {
       let list = [...memoryStore.products];
       if (q.trim()) {
-        const needle = q.trim().toLowerCase();
-        list = list.filter(
-          (p) =>
-            p.title.toLowerCase().includes(needle) ||
-            p.brand.toLowerCase().includes(needle) ||
-            p.category.toLowerCase().includes(needle) ||
-            p.sku.toLowerCase().includes(needle) ||
-            p.description.toLowerCase().includes(needle)
-        );
+        const tokens = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        list = list.filter((p) => {
+          const haystack = [
+            p.title,
+            p.brand,
+            p.category,
+            p.subCategory,
+            p.sku,
+            p.description,
+            ...(p.tags || []),
+            ...(p.highlights || []),
+            ...(p.specs || []).flatMap((s) => [s?.label, s?.value]),
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+          return tokens.every((tok) => haystack.includes(tok));
+        });
       }
       if (category && category !== 'All') {
         list = list.filter((p) => p.category === category);
@@ -113,16 +122,29 @@ router.get('/', async (req, res) => {
 
     const filter = {};
     if (q.trim()) {
-      const regex = new RegExp(q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-      filter.$or = [
-        { title: regex },
-        { brand: regex },
-        { category: regex },
-        { subCategory: regex },
-        { description: regex },
-        { sku: regex },
-        { tags: regex },
-      ];
+      const tokens = q.trim().split(/\s+/).filter(Boolean);
+      const tokenClauses = tokens.map((tok) => {
+        const regex = new RegExp(tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+        return {
+          $or: [
+            { title: regex },
+            { brand: regex },
+            { category: regex },
+            { subCategory: regex },
+            { description: regex },
+            { sku: regex },
+            { tags: regex },
+            { highlights: regex },
+            { 'specs.label': regex },
+            { 'specs.value': regex },
+          ],
+        };
+      });
+      if (tokenClauses.length === 1) {
+        filter.$or = tokenClauses[0].$or;
+      } else if (tokenClauses.length > 1) {
+        filter.$and = tokenClauses;
+      }
     }
 
     if (category && category !== 'All') filter.category = category;
