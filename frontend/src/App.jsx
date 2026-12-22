@@ -856,8 +856,22 @@ export default function App() {
           </div>
 
           <div className="footer-bottom">
-            <span>© {new Date().getFullYear()} YK Plaza Electronics. All rights reserved.</span>
-            <span>39, Stanley Road, Jaffna • Direct WhatsApp Booking (+94 70 304 3636)</span>
+            <div className="footer-bottom-legal">
+              <span>© {new Date().getFullYear()} YK Plaza Electronics. All rights reserved.</span>
+              <span>39, Stanley Road, Jaffna • Direct WhatsApp Booking (+94 70 304 3636)</span>
+            </div>
+            <div className="footer-company-badge" aria-label="Developed by PIRA AI AURA">
+              <img
+                src="/images/pira-ai-aura-logo.jpg"
+                alt="PIRA AI AURA — Creative. Intelligent. Impactful."
+                className="footer-company-logo"
+              />
+              <div className="footer-company-text">
+                <span className="footer-company-kicker">Crafted & Powered by</span>
+                <strong>PIRA AI AURA</strong>
+                <span className="footer-company-tagline">Creative. Intelligent. Impactful.</span>
+              </div>
+            </div>
           </div>
         </div>
       </footer>

@@ -2239,13 +2239,81 @@ textarea {
 }
 
 .footer-bottom {
-  padding-top: 18px;
+  padding-top: 20px;
+  padding-right: 196px;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 16px 24px;
   font-size: 12.5px;
   color: rgba(248, 250, 252, 0.65);
+}
+
+.footer-bottom-legal {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.footer-company-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 12px;
+  background: rgba(11, 15, 25, 0.72);
+  border: 1px solid rgba(99, 102, 241, 0.28);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+.footer-company-logo {
+  height: 44px;
+  width: auto;
+  max-width: 72px;
+  border-radius: 8px;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+  background: #0b0e14;
+}
+
+.footer-company-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.footer-company-kicker {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(147, 197, 253, 0.85);
+}
+
+.footer-company-text strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.footer-company-tagline {
+  font-size: 10.5px;
+  color: rgba(226, 232, 240, 0.72);
+}
+
+@media (max-width: 640px) {
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-right: 64px;
+  }
+
+  .footer-company-badge {
+    width: fit-content;
+    max-width: 100%;
+  }
 }
 
 /* ===== Singhagiri-Inspired Retail Features & Controls ===== */
