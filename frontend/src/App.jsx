@@ -857,7 +857,7 @@ export default function App() {
 
           <div className="footer-bottom">
             <div className="footer-bottom-legal">
-              <span>© {new Date().getFullYear()} YK Plaza Electronics. All rights reserved.</span>
+              <span>© 2027 YK Plaza Electronics. All rights reserved.</span>
               <span>39, Stanley Road, Jaffna • Direct WhatsApp Booking (+94 70 304 3636)</span>
             </div>
             <div className="footer-company-badge" aria-label="Developed by PIRA AI AURA">
