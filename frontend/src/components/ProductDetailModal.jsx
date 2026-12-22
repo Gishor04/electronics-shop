@@ -11,7 +11,7 @@ import {
   Send,
 } from 'lucide-react';
 import { api } from '../services/api';
-import { formatLKR, getDiscountPercent } from '../utils/format';
+import { formatLKR } from '../utils/format';
 
 export default function ProductDetailModal({
   product,
@@ -34,7 +34,6 @@ export default function ProductDetailModal({
 
   const activeUnitPrice = product.price || 0;
   const lineTotal = activeUnitPrice * quantity;
-  const discountPct = getDiscountPercent(product);
 
   const whatsappAskUrl = `https://wa.me/94703043636?text=${encodeURIComponent(
     `Hi YK Plaza, I have a question about:\nProduct: ${product.title}\nSKU: ${product.sku}\nPrice: ${formatLKR(
@@ -51,10 +50,6 @@ export default function ProductDetailModal({
       `SKU / Item Code: ${product.sku}`,
       `Category: ${product.category}`,
       `Showroom Price: ${formatLKR(product.price)}`,
-      product.originalPrice > product.price
-        ? `Retail Price: ${formatLKR(product.originalPrice)} (Save ${discountPct}%)`
-        : '',
-      `Warranty: ${product.warranty}`,
       `Stock Available: ${product.stock} ${product.unit}`,
       '',
       'TECHNICAL SPECIFICATIONS:',
@@ -116,20 +111,6 @@ export default function ProductDetailModal({
             <span style={{ fontSize: 12.5, color: 'var(--espresso-muted)' }}>
               ITEM CODE: <strong>{product.sku}</strong>
             </span>
-            {discountPct > 0 && (
-              <span
-                style={{
-                  background: '#D91921',
-                  color: '#FFFFFF',
-                  fontSize: 11,
-                  fontWeight: 700,
-                  padding: '2px 8px',
-                  borderRadius: 999,
-                }}
-              >
-                SAVE {discountPct}%
-              </span>
-            )}
           </div>
           <button type="button" className="icon-close-btn" onClick={onClose} aria-label="Close">
             <X size={18} />
@@ -218,7 +199,6 @@ export default function ProductDetailModal({
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <MapPin size={13} /> {product.supplier?.location || '39 Stanley Road, Jaffna'}
                   </span>
-                  <span>Warranty: <strong>Warranty Available</strong></span>
                   <span>Call &amp; WhatsApp: <strong>+94 70 304 3636</strong></span>
                 </div>
               </div>
@@ -246,7 +226,6 @@ export default function ProductDetailModal({
                   >
                     {product.stock > 0 ? `Available (${product.stock} in stock)` : 'Check Availability'}
                   </span>
-                  <span style={{ color: 'var(--espresso-muted)' }}>Warranty Available</span>
                 </div>
               </div>
 
@@ -374,7 +353,7 @@ export default function ProductDetailModal({
                       ))
                     ) : (
                       <div style={{ padding: 12, fontSize: 13, color: 'var(--espresso-muted)' }}>
-                        Genuine showroom stock • {product.warranty || 'Warranty Available'}.
+                        Genuine showroom stock at 39 Stanley Road, Jaffna.
                       </div>
                     )}
                   </div>
@@ -408,7 +387,7 @@ export default function ProductDetailModal({
                       <label>Question about {product.title} *</label>
                       <input
                         required
-                        placeholder="Ask about delivery, warranty, or availability..."
+                        placeholder="Ask about delivery, stock, or availability..."
                         value={enquiry.message}
                         onChange={(e) => setEnquiry((s) => ({ ...s, message: e.target.value }))}
                       />

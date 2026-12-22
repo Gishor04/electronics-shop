@@ -130,12 +130,6 @@ export default function CompareProfitModal({
                   ))}
                 </tr>
                 <tr>
-                  <td><strong>Warranty</strong></td>
-                  {selectedProducts.map((p) => (
-                    <td key={p._id}>{p.warranty || 'Warranty Available'}</td>
-                  ))}
-                </tr>
-                <tr>
                   <td><strong>Key Specs</strong></td>
                   {selectedProducts.map((p) => (
                     <td key={p._id}>

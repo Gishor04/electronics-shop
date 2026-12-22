@@ -219,7 +219,7 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
       moq = 1,
       unit = 'unit',
       imageUrl = '/images/products/smart-tv.jpg',
-      warranty = 'Warranty Available',
+      warranty = '',
       isFlashDeal = false,
       isFeatured = false,
     } = req.body;
@@ -229,7 +229,7 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
     }
 
     const numericPrice = Number(price);
-    const numericOriginal = Number(originalPrice) || numericPrice;
+    const numericOriginal = numericPrice;
     const suffix = Date.now().toString().slice(-4);
     const payload = {
       title: String(title).trim(),

@@ -544,7 +544,7 @@ export default function CheckoutModal({
                         <div className="form-field">
                           <label>Order Notes (Optional)</label>
                           <input
-                            placeholder="Preferred delivery time or warranty request"
+                            placeholder="Preferred delivery time or notes"
                             value={customer.notes}
                             onChange={(e) =>
                               setCustomer((c) => ({ ...c, notes: e.target.value }))

@@ -7,7 +7,7 @@ const QUICK_TOPICS = [
   'Check product availability & showroom price',
   'Confirm WhatsApp order & bank deposit receipt',
   'Arrange Jaffna local delivery / showroom pickup',
-  'Warranty or service inquiry',
+  'Product specifications or stock inquiry',
 ];
 
 function TikTokIcon({ size = 18 }) {

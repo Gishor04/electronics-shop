@@ -29,11 +29,9 @@ import AdminDashboardModal from './components/AdminDashboardModal';
 import MyOrdersModal from './components/MyOrdersModal';
 import PowerCalculatorModal from './components/PowerCalculatorModal';
 import CompareProfitModal from './components/CompareProfitModal';
-import WarrantyVaultModal from './components/WarrantyVaultModal';
 import StoreLocatorModal from './components/StoreLocatorModal';
 import FloatingWhatsAppWidget from './components/FloatingWhatsAppWidget';
 import { api } from './services/api';
-import { getDiscountPercent } from './utils/format';
 
 export default function App() {
   const [products, setProducts] = useState([]);
@@ -65,7 +63,6 @@ export default function App() {
   const [inStockOnly, setInStockOnly] = useState(false);
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
-  const [minDiscount, setMinDiscount] = useState(0);
   const [viewMode, setViewMode] = useState('grid');
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage, setPerPage] = useState(24);
@@ -88,7 +85,6 @@ export default function App() {
   const [quickBookItems, setQuickBookItems] = useState(null);
   const [powerCalcOpen, setPowerCalcOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
-  const [warrantyOpen, setWarrantyOpen] = useState(false);
   const [storeLocatorOpen, setStoreLocatorOpen] = useState(false);
   const [compareIds, setCompareIds] = useState([]);
   const [toast, setToast] = useState('');
@@ -183,7 +179,7 @@ export default function App() {
   // Reset page when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [appliedSearch, selectedCategory, selectedBrand, showSavedOnly, inStockOnly, minPrice, maxPrice, minDiscount, sortBy]);
+  }, [appliedSearch, selectedCategory, selectedBrand, showSavedOnly, inStockOnly, minPrice, maxPrice, sortBy]);
 
   const visibleProducts = useMemo(() => {
     const minP = Number(minPrice) || 0;
@@ -193,19 +189,16 @@ export default function App() {
       if (showSavedOnly && !savedIds.includes(p._id)) return false;
       if (inStockOnly && !(Number(p.stock) > 0)) return false;
       if (p.price < minP || p.price > maxP) return false;
-      if (minDiscount > 0 && getDiscountPercent(p) < minDiscount) return false;
       return true;
     });
 
-    if (sortBy === 'discount_desc') {
-      list = [...list].sort((a, b) => getDiscountPercent(b) - getDiscountPercent(a));
-    } else if (sortBy === 'name_asc') {
+    if (sortBy === 'name_asc') {
       list = [...list].sort((a, b) => a.title.localeCompare(b.title));
     } else if (sortBy === 'name_desc') {
       list = [...list].sort((a, b) => b.title.localeCompare(a.title));
     }
     return list;
-  }, [products, showSavedOnly, savedIds, inStockOnly, minPrice, maxPrice, minDiscount, sortBy]);
+  }, [products, showSavedOnly, savedIds, inStockOnly, minPrice, maxPrice, sortBy]);
 
   const totalPages =
     perPage === 'all' ? 1 : Math.max(1, Math.ceil(visibleProducts.length / perPage));
@@ -232,7 +225,6 @@ export default function App() {
     setInStockOnly(false);
     setMinPrice('');
     setMaxPrice('');
-    setMinDiscount(0);
     setSortBy('popular');
     setCurrentPage(1);
     setShowAllCatalog(false);
@@ -329,7 +321,7 @@ export default function App() {
           }}
           onOpenPowerCalc={() => setPowerCalcOpen(true)}
           onOpenCompare={() => setCompareOpen(true)}
-          onOpenWarranty={() => setWarrantyOpen(true)}
+          onOpenBranches={() => setStoreLocatorOpen(true)}
         />
 
         {/* Main Product Marketplace Catalog (Shown Once Category / Brand / Search Selected From Header) */}
@@ -400,7 +392,6 @@ export default function App() {
                     <option value="popular">Default Order</option>
                     <option value="price_asc">Price: Low to High</option>
                     <option value="price_desc">Price: High to Low</option>
-                    <option value="discount_desc">Best Offer %</option>
                     <option value="name_asc">Alphabetically A – Z</option>
                     <option value="name_desc">Alphabetically Z – A</option>
                   </select>
@@ -478,27 +469,6 @@ export default function App() {
                       onChange={(e) => setMaxPrice(e.target.value)}
                     />
                   </div>
-                </div>
-
-                {/* Discount Offers */}
-                <div>
-                  <h4 className="filter-group-title">Offers &amp; Discounts</h4>
-                  {[
-                    { label: 'All Products', value: 0 },
-                    { label: 'Any Discount Offer', value: 1 },
-                    { label: '10% Off or More', value: 10 },
-                    { label: '15% Off or More', value: 15 },
-                  ].map((opt) => (
-                    <label key={opt.value} className="filter-check-row">
-                      <input
-                        type="radio"
-                        name="discount-filter"
-                        checked={minDiscount === opt.value}
-                        onChange={() => setMinDiscount(opt.value)}
-                      />
-                      <span>{opt.label}</span>
-                    </label>
-                  ))}
                 </div>
               </aside>
 
@@ -625,8 +595,8 @@ export default function App() {
               </h2>
               <p style={{ color: 'var(--espresso-soft)', fontSize: 14.5, margin: '0 0 16px' }}>
                 Recognized as an All-Island Top Dealer by Samsung, Panasonic, Singer &amp; Innovex
-                (2025–2026). Every product features genuine showroom stock, warranty available, and
-                showroom pickup or Jaffna local delivery arranged via WhatsApp.
+                (2025–2026). Every product features genuine showroom stock with showroom pickup or
+                Jaffna local delivery arranged via WhatsApp.
               </p>
               <div style={{ display: 'grid', gap: 8, fontSize: 13.5 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
@@ -700,15 +670,15 @@ export default function App() {
               <div className="help-faq-card">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                   <ShieldCheck size={18} color="var(--caramel)" />
-                  <strong style={{ fontSize: 14.5 }}>Is warranty available on products?</strong>
+                  <strong style={{ fontSize: 14.5 }}>Can I compare models side-by-side?</strong>
                 </div>
                 <p style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--espresso-soft)', lineHeight: 1.55 }}>
-                  Warranty is available on YK Plaza appliances. Contact our Jaffna showroom or open
-                  the Digital Warranty Vault for coverage &amp; service assistance.
+                  Yes — select up to 3 appliances or open our Side-by-Side Spec Comparator to check
+                  prices, stock, and specifications together.
                 </p>
                 <button
                   type="button"
-                  onClick={() => setWarrantyOpen(true)}
+                  onClick={() => setCompareOpen(true)}
                   style={{
                     background: 'none',
                     border: 'none',
@@ -719,7 +689,7 @@ export default function App() {
                     cursor: 'pointer',
                   }}
                 >
-                  Open Warranty Vault →
+                  Open Spec Comparator →
                 </button>
               </div>
             </div>
@@ -834,7 +804,7 @@ export default function App() {
               <h4 className="footer-heading">Buyer Services</h4>
               <div style={{ display: 'grid', gap: 6, fontSize: 13 }}>
                 <span>Direct Showroom Stock</span>
-                <span>Warranty Available &amp; Service Desk</span>
+                <span>Side-by-Side Spec Compare</span>
                 <span>Jaffna Pickup &amp; Delivery Arrangement</span>
                 <span>Bank Deposit + WhatsApp (+94 70 304 3636)</span>
               </div>
@@ -957,14 +927,6 @@ export default function App() {
         onAddCompare={(id) => handleToggleCompare(id)}
         onRemoveCompare={(id) => setCompareIds((prev) => prev.filter((x) => x !== id))}
         onBookNow={handleBookNow}
-      />
-
-      <WarrantyVaultModal
-        key={currentUser?.id || 'public-warranty'}
-        isOpen={warrantyOpen}
-        onClose={() => setWarrantyOpen(false)}
-        products={products}
-        currentUser={currentUser}
       />
 
       <StoreLocatorModal

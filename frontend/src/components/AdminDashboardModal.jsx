@@ -42,7 +42,6 @@ export default function AdminDashboardModal({ isOpen, onClose, products, onProdu
     brand: '',
     category: 'LED & 4K Smart TVs',
     price: '',
-    originalPrice: '',
     stock: '20',
     imageUrl: '/images/products/smart-tv.jpg',
     description: '',
@@ -83,7 +82,6 @@ export default function AdminDashboardModal({ isOpen, onClose, products, onProdu
       await api.adminCreateProduct({
         ...newProduct,
         price: Number(newProduct.price),
-        originalPrice: newProduct.originalPrice ? Number(newProduct.originalPrice) : undefined,
         stock: Number(newProduct.stock) || 20,
       });
       setNewProduct({
@@ -91,7 +89,6 @@ export default function AdminDashboardModal({ isOpen, onClose, products, onProdu
         brand: '',
         category: 'LED & 4K Smart TVs',
         price: '',
-        originalPrice: '',
         stock: '20',
         imageUrl: '/images/products/smart-tv.jpg',
         description: '',
@@ -332,7 +329,7 @@ export default function AdminDashboardModal({ isOpen, onClose, products, onProdu
                 <textarea
                   rows={2}
                   className="field-input"
-                  placeholder="Key specs and warranty info..."
+                  placeholder="Key product specifications..."
                   value={newProduct.description}
                   onChange={(e) => setNewProduct({ ...newProduct, description: e.target.value })}
                 />

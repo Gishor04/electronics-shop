@@ -1,5 +1,5 @@
 import { ShieldCheck, Heart, Scale, MessageCircle, Eye } from 'lucide-react';
-import { formatLKR, getDiscountPercent } from '../utils/format';
+import { formatLKR } from '../utils/format';
 
 export default function ProductCard({
   product,
@@ -11,7 +11,6 @@ export default function ProductCard({
   onOpenDetail,
   onBookNow,
 }) {
-  const discount = getDiscountPercent(product);
   const inStock = Number(product.stock) > 0;
 
   if (viewMode === 'list') {
@@ -22,7 +21,6 @@ export default function ProductCard({
           style={{ height: 150, borderRadius: 12, border: '1px solid var(--linen)' }}
           onClick={() => onOpenDetail(product)}
         >
-          {discount > 0 && <span className="discount-tag">SAVE {discount}%</span>}
           <img
             src={product.images?.[0] || '/images/products/refrigerator.jpg'}
             alt={product.title}
@@ -61,7 +59,7 @@ export default function ProductCard({
           <div className="product-stats-row" style={{ justifyContent: 'flex-start', gap: 16 }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#16794B', fontWeight: 600 }}>
               <ShieldCheck size={13} />
-              Warranty Available
+              Direct Showroom Stock
             </span>
           </div>
 
@@ -100,9 +98,6 @@ export default function ProductCard({
           <div className="product-price-block">
             <div className="price-main-row">
               <span className="price-now">{formatLKR(product.price)}</span>
-              {product.originalPrice > product.price && (
-                <span className="price-old">{formatLKR(product.originalPrice)}</span>
-              )}
             </div>
           </div>
 
@@ -145,8 +140,6 @@ export default function ProductCard({
   return (
     <article className="product-card">
       <div className="product-thumb" onClick={() => onOpenDetail(product)}>
-        {discount > 0 && <span className="discount-tag">SAVE {discount}%</span>}
-
         <span className="verified-badge">
           <ShieldCheck size={12} color={inStock ? '#16794B' : 'var(--caramel)'} />
           {inStock ? `In Stock (${product.stock})` : 'Pre-Order'}
@@ -212,11 +205,7 @@ export default function ProductCard({
         <div className="product-price-block">
           <div className="price-main-row">
             <span className="price-now">{formatLKR(product.price)}</span>
-            {product.originalPrice > product.price && (
-              <span className="price-old">{formatLKR(product.originalPrice)}</span>
-            )}
           </div>
-          <div className="tier-hint">Warranty Available</div>
         </div>
 
         <div className="product-actions" style={{ gridTemplateColumns: '1fr auto' }}>

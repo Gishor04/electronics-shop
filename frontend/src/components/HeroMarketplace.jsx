@@ -6,7 +6,6 @@ import {
   Award,
   Sun,
   Scale,
-  QrCode,
   ArrowRight,
   CheckCircle2,
   MapPin,
@@ -17,7 +16,7 @@ export default function HeroMarketplace({
   onJumpToCatalog,
   onOpenPowerCalc,
   onOpenCompare,
-  onOpenWarranty,
+  onOpenBranches,
 }) {
   const quickTools = [
     {
@@ -37,12 +36,12 @@ export default function HeroMarketplace({
       onClick: onOpenCompare,
     },
     {
-      id: 'warranty',
-      kicker: 'Showroom Care',
-      title: 'Digital Warranty & Service Vault',
-      sub: 'Check warranty coverage & service help',
-      icon: QrCode,
-      onClick: onOpenWarranty,
+      id: 'showroom',
+      kicker: 'Jaffna Flagship',
+      title: 'Showroom & Store Locator',
+      sub: '39, Stanley Road • Directions & Call',
+      icon: MapPin,
+      onClick: onOpenBranches,
     },
   ];
 
@@ -96,9 +95,8 @@ export default function HeroMarketplace({
                         <strong>39, Stanley Road, Jaffna</strong> since 2011, YK Plaza is recognized
                         as an <strong>All-Island Top Dealer</strong> by Samsung, Panasonic, Singer,
                         and Innovex (2025–2026). Browse verified showroom TVs, washing machines,
-                        refrigerators, and Mega Combo offers with warranty available and easy
-                        WhatsApp ordering &amp; bank deposit confirmation on{' '}
-                        <strong>+94 70 304 3636</strong>.
+                        refrigerators, and Mega Combo offers with easy WhatsApp ordering &amp; bank
+                        deposit confirmation on <strong>+94 70 304 3636</strong>.
                       </p>
 
                       <div className="hero-highlights">
@@ -108,7 +106,7 @@ export default function HeroMarketplace({
                         </span>
                         <span className="hero-highlight-pill">
                           <CheckCircle2 size={13} />
-                          Warranty Available
+                          Direct Showroom Stock
                         </span>
                         <span className="hero-highlight-pill">
                           <CheckCircle2 size={13} />

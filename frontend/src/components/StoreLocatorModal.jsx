@@ -26,19 +26,19 @@ const BRANCHES = [
   },
   {
     id: 'service-center',
-    name: 'YK Plaza Warranty & After-Sales Center',
-    type: 'Service Center',
+    name: 'YK Plaza Customer Support & Pickup Desk',
+    type: 'Showroom Desk',
     city: 'Jaffna',
     address: '39, Stanley Road (Level 2), Jaffna',
     phone: '+94 70 304 3636',
     tel: '+94703043636',
     hours: 'Mon – Sat: 9:30 AM – 6:00 PM',
-    services: ['Official Brand Warranty Claim', 'TV Wall-Mount & Washer Setup', 'Technical Care'],
+    services: ['Product Assistance & Support', 'Showroom Pickup & Loading Help', 'Order Inquiries'],
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=39+Stanley+Road+Jaffna+Sri+Lanka',
   },
 ];
 
-const TYPES = ['All', 'Flagship Plaza', 'Service Center'];
+const TYPES = ['All', 'Flagship Plaza', 'Showroom Desk'];
 
 export default function StoreLocatorModal({ isOpen, onClose }) {
   const [selectedType, setSelectedType] = useState('All');
@@ -82,7 +82,7 @@ export default function StoreLocatorModal({ isOpen, onClose }) {
             <div>
               <h3 style={{ margin: 0, fontSize: 18 }}>YK Plaza Jaffna Showroom &amp; Store Locator</h3>
               <span style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
-                Visit our Jaffna flagship showroom, pickup desk &amp; authorized service center
+                Visit our Jaffna flagship showroom &amp; pickup desk
               </span>
             </div>
           </div>

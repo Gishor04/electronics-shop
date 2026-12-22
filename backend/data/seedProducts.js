@@ -54,11 +54,11 @@ const TV_ITEMS = [
   ['1111111146194', 'LED Smart TV Orel 43" - 43SA1BD', 'Orel', 1, 77500, '43" Smart', '2 Years Official Warranty', 'smart-tv'],
   ['1111111149096', 'LED 4K Smart TV Orel 65"', 'Orel', 1, 235000, '65" 4K Smart', '2 Years Panel Warranty', 'uhd-tv'],
   ['1111111161142', 'LED TV TCL 24" - 24D3100', 'TCL', 3, 49500, '24" HD LED', '2 Years Official Warranty', 'led-tv'],
-  ['1111111167960', 'SGL TV 32"', 'SGL', 50, 34500, '32"', 'Warranty Available', 'led-tv'],
+  ['1111111167960', 'SGL TV 32"', 'SGL', 50, 34500, '32"', '', 'led-tv'],
   ['1111111168066', 'LED TV Hisense 32" - HNTV32A2Exts1001', 'Hisense', 24, 42000, '32" HD LED', '2 Years Official Warranty', 'led-tv', true],
   ['1111111170779', 'LED TV DenB 32"', 'DenB', 3, 32500, '32" HD LED', '2 Years Official Warranty', 'led-tv'],
   ['1111111170953', 'UHD 4K TV Hisense 43"', 'Hisense', 10, 105000, '43" 4K UHD', '3 Years Official Warranty', 'uhd-tv'],
-  ['1111111171516', 'SGL TV 32" - SGLTV32EWA01', 'SGL', 7, 47000, '32"', 'Warranty Available', 'led-tv'],
+  ['1111111171516', 'SGL TV 32" - SGLTV32EWA01', 'SGL', 7, 47000, '32"', '', 'led-tv'],
   ['1111111171745', 'LED TV Innovex 32" - 3208', 'Innovex', 8, 36500, '32" HD LED', '2 Years Official Warranty', 'led-tv'],
   ['1111111172599', 'UHD 4K TV SGL 55"', 'SGL', 1, 155000, '55" 4K UHD', '2 Years Panel Warranty', 'uhd-tv'],
   ['1111111174180', 'LED TV Highray 32" - BEO32', 'Highray', 4, 34500, '32" HD LED', '2 Years Official Warranty', 'led-tv'],
@@ -129,28 +129,27 @@ const IMAGE_MAP = {
 };
 
 function buildCatalogEntry(row, category, index) {
-  const [sku, title, brand, stock, price, specDetail, _rawWarranty, imgKey, isFeaturedItem = false] = row;
+  const [sku, title, brand, stock, price, specDetail, _unusedW, imgKey, isFeaturedItem = false] = row;
   const slug = `${brand}-${title}-${sku}`
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
 
   const originalPrice = price;
-  const warranty = 'Warranty Available';
+  const warranty = '';
 
   const isTV = category === 'LED & 4K Smart TVs';
   const isWasher = category === 'Washing Machines';
 
   const description = isTV
-    ? `${brand} ${specDetail} television (${title}). ${warranty}. In stock at YK Plaza, 39 Stanley Road, Jaffna.`
+    ? `${brand} ${specDetail} television (${title}). In stock at YK Plaza, 39 Stanley Road, Jaffna.`
     : isWasher
-    ? `${brand} ${specDetail} washing machine (${title}). ${warranty}. Ready at YK Plaza, 39 Stanley Road, Jaffna.`
-    : `${brand} ${specDetail} refrigerator (${title}). ${warranty}. Available at YK Plaza, 39 Stanley Road, Jaffna.`;
+    ? `${brand} ${specDetail} washing machine (${title}). Ready at YK Plaza, 39 Stanley Road, Jaffna.`
+    : `${brand} ${specDetail} refrigerator (${title}). Available at YK Plaza, 39 Stanley Road, Jaffna.`;
 
   const highlights = [
     `${brand} ${specDetail}`,
     `${stock} Unit(s) In Stock at YK Plaza Jaffna`,
-    warranty,
     'Showroom pickup or Jaffna local delivery via WhatsApp (+94 70 304 3636)',
   ];
 
@@ -167,7 +166,6 @@ function buildCatalogEntry(row, category, index) {
       { label: 'Brand', value: brand },
       { label: 'Specification', value: specDetail },
       { label: 'Stock Available', value: `${stock} unit(s)` },
-      { label: 'Warranty', value: warranty },
     ],
     images: [IMAGE_MAP[imgKey] || '/images/products/smart-tv.jpg'],
     price,
@@ -214,16 +212,15 @@ const COMBO_OFFERS = [
       { label: 'Bundle Type', value: '8-in-1 TV + Kitchen Home Combo' },
       { label: 'Main Appliance', value: 'MX 32" LED TV' },
       { label: 'Included Items', value: 'Sunda Gas Cooker, Kettle, Rice Cooker, Stand Fan, Grinder, Wall Stand, Mosquito Racket' },
-      { label: 'Warranty', value: 'Warranty Available' },
     ],
     images: ['/images/products/combo-mx32.jpg'],
     price: 58400,
-    originalPrice: 74500,
+    originalPrice: 58400,
     stock: 15,
     soldCount: 0,
     rating: 0,
     reviewCount: 0,
-    warranty: 'Warranty Available',
+    warranty: '',
   },
   {
     sku: 'YKP-COMBO-SM32',
@@ -244,16 +241,15 @@ const COMBO_OFFERS = [
       { label: 'Bundle Type', value: '7-in-1 Smart TV Home Combo' },
       { label: 'Main Appliance', value: 'Samsung 32" Smart TV' },
       { label: 'Included Items', value: 'Sunda Gas Cooker, Stand Fan, Wall Stand 117B2, Evro Kettle, Intex Grinder, Mosquito Racket' },
-      { label: 'Warranty', value: 'Warranty Available' },
     ],
     images: ['/images/products/combo-samsung32.jpg'],
     price: 74900,
-    originalPrice: 92000,
+    originalPrice: 74900,
     stock: 18,
     soldCount: 0,
     rating: 0,
     reviewCount: 0,
-    warranty: 'Warranty Available',
+    warranty: '',
   },
   {
     sku: 'YKP-COMBO-CND105',
@@ -274,16 +270,15 @@ const COMBO_OFFERS = [
       { label: 'Bundle Type', value: '6-in-1 Laundry Combo' },
       { label: 'Main Appliance', value: 'Candy 10.5kg Washing Machine' },
       { label: 'Included Items', value: '2× Washing Liquid, Iron Board, Rico Iron Box, Cloth Rack, Wood Stand' },
-      { label: 'Warranty', value: 'Warranty Available' },
     ],
     images: ['/images/products/combo-candy105.jpg'],
     price: 83500,
-    originalPrice: 98500,
+    originalPrice: 83500,
     stock: 11,
     soldCount: 0,
     rating: 0,
     reviewCount: 0,
-    warranty: 'Warranty Available',
+    warranty: '',
   },
   {
     sku: 'YKP-COMBO-LMG9',
@@ -304,16 +299,15 @@ const COMBO_OFFERS = [
       { label: 'Bundle Type', value: '6-in-1 Laundry Combo' },
       { label: 'Main Appliance', value: 'LMG 9kg Clean Master Washer' },
       { label: 'Included Items', value: 'Washing Liquid, Iron Board, Cloth Rack, Wood Stand, Rico Iron Box' },
-      { label: 'Warranty', value: 'Warranty Available' },
     ],
     images: ['/images/products/combo-lmg9.jpg'],
     price: 82399,
-    originalPrice: 96900,
+    originalPrice: 82399,
     stock: 12,
     soldCount: 0,
     rating: 0,
     reviewCount: 0,
-    warranty: 'Warranty Available',
+    warranty: '',
   },
   {
     sku: 'YKP-COMBO-DDN240',
@@ -334,16 +328,15 @@ const COMBO_OFFERS = [
       { label: 'Bundle Type', value: '5-in-1 Fridge + Home Bundle' },
       { label: 'Main Appliance', value: 'Innovex DDN 240 Double-Door Fridge' },
       { label: 'Included Items', value: 'Wood Dressing Table, 6-Door Drawer, Fridge Wood Stand, Stand Fan' },
-      { label: 'Warranty', value: 'Warranty Available' },
     ],
     images: ['/images/products/combo-ddn240.jpg'],
     price: 139900,
-    originalPrice: 159500,
+    originalPrice: 139900,
     stock: 9,
     soldCount: 0,
     rating: 0,
     reviewCount: 0,
-    warranty: 'Warranty Available',
+    warranty: '',
   },
   {
     sku: 'YKP-COMBO-KITCHEN10',
@@ -368,7 +361,6 @@ const COMBO_OFFERS = [
           'Intex Grinder, Arc Gas Cooker, P.Cooker 3L Orange, Electric Kettle, Regulator, Iron Box Delta, Akita 1.8L Rice Cooker, Fry Pan 24cm, Hopper Pan, Stand Fan',
       },
       { label: 'Offer Price', value: 'Rs. 43,299' },
-      { label: 'Warranty', value: 'Warranty Available' },
     ],
     images: ['/images/products/combo-kitchen10.jpg'],
     price: 43299,
@@ -377,7 +369,7 @@ const COMBO_OFFERS = [
     soldCount: 0,
     rating: 0,
     reviewCount: 0,
-    warranty: 'Warranty Available',
+    warranty: '',
   },
 ].map((c, idx) => ({
   ...c,

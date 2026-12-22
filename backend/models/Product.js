@@ -39,7 +39,7 @@ const productSchema = new mongoose.Schema(
     soldCount: { type: Number, default: 0 },
     rating: { type: Number, default: 0 },
     reviewCount: { type: Number, default: 0 },
-    warranty: { type: String, default: 'Warranty Available' },
+    warranty: { type: String, default: '' },
     isFeatured: { type: Boolean, default: false },
     isFlashDeal: { type: Boolean, default: false },
     readyToShip: { type: Boolean, default: true },
