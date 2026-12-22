@@ -1,5 +1,5 @@
-import { Star, ShieldCheck, Heart, Scale, MessageCircle, Eye } from 'lucide-react';
-import { formatLKR, getDiscountPercent, getLowestTierPrice } from '../utils/format';
+import { ShieldCheck, Heart, Scale, MessageCircle, Eye } from 'lucide-react';
+import { formatLKR, getDiscountPercent } from '../utils/format';
 
 export default function ProductCard({
   product,
@@ -12,8 +12,6 @@ export default function ProductCard({
   onBookNow,
 }) {
   const discount = getDiscountPercent(product);
-  const lowestTier = getLowestTierPrice(product);
-  const hasBulkSavings = lowestTier < product.price;
   const inStock = Number(product.stock) > 0;
 
   if (viewMode === 'list') {
@@ -61,12 +59,10 @@ export default function ProductCard({
           </h3>
 
           <div className="product-stats-row" style={{ justifyContent: 'flex-start', gap: 16 }}>
-            <span className="rating-pill">
-              <Star size={13} fill="#D91921" color="#D91921" />
-              {product.rating.toFixed(1)} ({product.reviewCount})
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#16794B', fontWeight: 600 }}>
+              <ShieldCheck size={13} />
+              Warranty Available
             </span>
-            <span>{product.soldCount} sold</span>
-            <span>{product.warranty}</span>
           </div>
 
           <div style={{ display: 'flex', gap: 10, marginTop: 2 }}>
@@ -108,9 +104,6 @@ export default function ProductCard({
                 <span className="price-old">{formatLKR(product.originalPrice)}</span>
               )}
             </div>
-            {hasBulkSavings && (
-              <div className="tier-hint">Bulk from {formatLKR(lowestTier)}</div>
-            )}
           </div>
 
           <button
@@ -173,7 +166,7 @@ export default function ProductCard({
             <button
               type="button"
               onClick={() => onToggleCompare(product._id)}
-              title={isCompared ? 'Remove from comparison' : 'Compare specs & wholesale profit'}
+              title={isCompared ? 'Remove from comparison' : 'Compare specs'}
               style={{
                 background: isCompared ? 'var(--caramel-soft)' : 'none',
                 border: isCompared ? '1px solid var(--caramel)' : '1px solid transparent',
@@ -223,23 +216,7 @@ export default function ProductCard({
               <span className="price-old">{formatLKR(product.originalPrice)}</span>
             )}
           </div>
-          {hasBulkSavings ? (
-            <div className="tier-hint">
-              Bulk from {formatLKR(lowestTier)} / {product.unit} • MOQ {product.moq}
-            </div>
-          ) : (
-            <div className="tier-hint">
-              MOQ: {product.moq} {product.unit} • Official Warranty
-            </div>
-          )}
-        </div>
-
-        <div className="product-stats-row">
-          <span className="rating-pill">
-            <Star size={13} fill="#D91921" color="#D91921" />
-            {product.rating.toFixed(1)} ({product.reviewCount})
-          </span>
-          <span>{product.soldCount} sold</span>
+          <div className="tier-hint">Warranty Available</div>
         </div>
 
         <div className="product-actions" style={{ gridTemplateColumns: '1fr auto' }}>

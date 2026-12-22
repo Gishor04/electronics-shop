@@ -45,14 +45,14 @@ router.post('/', async (req, res) => {
       memoryStore.inquiries.unshift(inquiry);
       return res.status(201).json({
         inquiry,
-        message: 'Bulk quote request sent to YK Plaza Sales Desk.',
+        message: 'Enquiry sent to YK Plaza Showroom Desk.',
       });
     }
 
     const inquiry = await Inquiry.create(payload);
     res.status(201).json({
       inquiry,
-      message: 'Bulk quote request sent to YK Plaza Sales Desk.',
+      message: 'Enquiry sent to YK Plaza Showroom Desk.',
     });
   } catch (err) {
     res.status(500).json({ message: 'Failed to submit inquiry', error: err.message });

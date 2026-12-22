@@ -24,7 +24,6 @@ import HeroMarketplace from './components/HeroMarketplace';
 import ProductCard from './components/ProductCard';
 import ProductDetailModal from './components/ProductDetailModal';
 import CheckoutModal from './components/CheckoutModal';
-import RfqModal from './components/RfqModal';
 import AuthModal from './components/AuthModal';
 import AdminDashboardModal from './components/AdminDashboardModal';
 import MyOrdersModal from './components/MyOrdersModal';
@@ -87,7 +86,6 @@ export default function App() {
   const [detailProduct, setDetailProduct] = useState(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [quickBookItems, setQuickBookItems] = useState(null);
-  const [rfqState, setRfqState] = useState({ open: false, product: null });
   const [powerCalcOpen, setPowerCalcOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [warrantyOpen, setWarrantyOpen] = useState(false);
@@ -312,7 +310,6 @@ export default function App() {
         onToggleSavedOnly={() => setShowSavedOnly((s) => !s)}
         onOpenProduct={(p) => setDetailProduct(p)}
         onBookProduct={handleBookNow}
-        onOpenRfq={() => setRfqState({ open: true, product: null })}
         onOpenBranches={() => setStoreLocatorOpen(true)}
         currentUser={currentUser}
         onOpenAuth={() => setAuthOpen(true)}
@@ -330,7 +327,6 @@ export default function App() {
             setShowAllCatalog(true);
             catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }}
-          onOpenRfq={() => setRfqState({ open: true, product: null })}
           onOpenPowerCalc={() => setPowerCalcOpen(true)}
           onOpenCompare={() => setCompareOpen(true)}
           onOpenWarranty={() => setWarrantyOpen(true)}
@@ -352,7 +348,7 @@ export default function App() {
                 </h2>
                 <p className="section-sub">
                   Showing {paginatedProducts.length} of {visibleProducts.length} product(s) • Click
-                  any item for bulk tiers, specs &amp; instant WhatsApp booking
+                  any item for specs &amp; instant WhatsApp booking
                 </p>
               </div>
 
@@ -401,11 +397,10 @@ export default function App() {
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
                   >
-                    <option value="popular">Popularity (Default)</option>
+                    <option value="popular">Default Order</option>
                     <option value="price_asc">Price: Low to High</option>
                     <option value="price_desc">Price: High to Low</option>
-                    <option value="rating">Highest Rated</option>
-                    <option value="discount_desc">Best Discount %</option>
+                    <option value="discount_desc">Best Offer %</option>
                     <option value="name_asc">Alphabetically A – Z</option>
                     <option value="name_desc">Alphabetically Z – A</option>
                   </select>
@@ -630,8 +625,8 @@ export default function App() {
               </h2>
               <p style={{ color: 'var(--espresso-soft)', fontSize: 14.5, margin: '0 0 16px' }}>
                 Recognized as an All-Island Top Dealer by Samsung, Panasonic, Singer &amp; Innovex
-                (2025–2026). Every product is backed by genuine showroom stock, official warranty
-                cards, and islandwide service from our flagship Jaffna showroom.
+                (2025–2026). Every product features genuine showroom stock, warranty available, and
+                showroom pickup or Jaffna local delivery arranged via WhatsApp.
               </p>
               <div style={{ display: 'grid', gap: 8, fontSize: 13.5 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
@@ -694,22 +689,22 @@ export default function App() {
               <div className="help-faq-card">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                   <MessageCircle size={18} color="#16794B" />
-                  <strong style={{ fontSize: 14.5 }}>How do I book via WhatsApp?</strong>
+                  <strong style={{ fontSize: 14.5 }}>How do I pay &amp; receive my order?</strong>
                 </div>
                 <p style={{ margin: 0, fontSize: 13, color: 'var(--espresso-soft)', lineHeight: 1.55 }}>
-                  Click &quot;Book Now&quot; on any TV, Washer, Fridge or Mega Combo, enter your
-                  name and phone number, and your booking opens directly in WhatsApp (+94 70 304 3636).
+                  Send your booking via WhatsApp (+94 70 304 3636), deposit into our bank account,
+                  and share the receipt on WhatsApp for showroom pickup or Jaffna delivery.
                 </p>
               </div>
 
               <div className="help-faq-card">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                   <ShieldCheck size={18} color="var(--caramel)" />
-                  <strong style={{ fontSize: 14.5 }}>Are warranties &amp; technicians included?</strong>
+                  <strong style={{ fontSize: 14.5 }}>Is warranty available on products?</strong>
                 </div>
                 <p style={{ margin: '0 0 10px', fontSize: 13, color: 'var(--espresso-soft)', lineHeight: 1.55 }}>
-                  Every product includes official manufacturer warranty cards plus YK Plaza&apos;s
-                  Digital Warranty Vault &amp; installation support.
+                  Warranty is available on YK Plaza appliances. Contact our Jaffna showroom or open
+                  the Digital Warranty Vault for coverage &amp; service assistance.
                 </p>
                 <button
                   type="button"
@@ -737,18 +732,18 @@ export default function App() {
             <div className="value-prop-card">
               <Truck size={24} color="var(--caramel)" />
               <div>
-                <strong style={{ display: 'block', fontSize: 13.5 }}>Islandwide Delivery</strong>
+                <strong style={{ display: 'block', fontSize: 13.5 }}>Jaffna Pickup &amp; Delivery</strong>
                 <span style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
-                  Free delivery above Rs. 75,000
+                  Showroom pickup or Jaffna transport arranged
                 </span>
               </div>
             </div>
             <div className="value-prop-card">
               <BadgePercent size={24} color="var(--caramel)" />
               <div>
-                <strong style={{ display: 'block', fontSize: 13.5 }}>Best Price Guarantee</strong>
+                <strong style={{ display: 'block', fontSize: 13.5 }}>Mega Combo Offers</strong>
                 <span style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
-                  Red Offer Combos &amp; wholesale tiers
+                  Red Offer bundles at direct showroom prices
                 </span>
               </div>
             </div>
@@ -786,8 +781,8 @@ export default function App() {
                 <strong style={{ fontSize: 18, color: '#FFFFFF' }}>YK PLAZA</strong>
               </div>
               <p style={{ fontSize: 13, lineHeight: 1.6, margin: 0, opacity: 0.82 }}>
-                Direct retail &amp; wholesale showroom stock for LED &amp; 4K Smart TVs,
-                Washing Machines, and Inverter Refrigerators at our Jaffna flagship showroom.
+                Direct retail showroom stock for LED &amp; 4K Smart TVs, Washing Machines,
+                and Refrigerators at our Jaffna flagship showroom.
               </p>
               <div className="footer-social-row">
                 <a
@@ -810,6 +805,18 @@ export default function App() {
                   <Facebook size={15} />
                   <span>Facebook</span>
                 </a>
+                <a
+                  href="https://www.tiktok.com/@ykplazaa?_r=1&_t=ZS-9CPLHyoZcCv"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="footer-social-link tiktok"
+                  aria-label="Follow YK Plaza on TikTok"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.87a8.16 8.16 0 0 0 4.76 1.52v-3.4a4.85 4.85 0 0 1-1-.3Z" />
+                  </svg>
+                  <span>TikTok</span>
+                </a>
               </div>
             </div>
 
@@ -826,10 +833,10 @@ export default function App() {
             <div>
               <h4 className="footer-heading">Buyer Services</h4>
               <div style={{ display: 'grid', gap: 6, fontSize: 13 }}>
-                <span>Wholesale Tier Discounts</span>
-                <span>Bulk Quote Requests (RFQ)</span>
-                <span>Store Locator &amp; Warranty Vault</span>
-                <span>Direct WhatsApp Orders (+94 70 304 3636)</span>
+                <span>Direct Showroom Stock</span>
+                <span>Warranty Available &amp; Service Desk</span>
+                <span>Jaffna Pickup &amp; Delivery Arrangement</span>
+                <span>Bank Deposit + WhatsApp (+94 70 304 3636)</span>
               </div>
             </div>
 
@@ -890,7 +897,6 @@ export default function App() {
         product={detailProduct}
         onClose={() => setDetailProduct(null)}
         onBookNow={handleBookNow}
-        onOpenRfq={(p) => setRfqState({ open: true, product: p })}
       />
 
       <CheckoutModal
@@ -906,13 +912,6 @@ export default function App() {
         onOrderComplete={() => {
           showToast('Booking saved! Sending details with your name to WhatsApp (+94 70 304 3636).');
         }}
-      />
-
-      <RfqModal
-        key={rfqState.product?._id || 'generic-rfq'}
-        isOpen={rfqState.open}
-        onClose={() => setRfqState({ open: false, product: null })}
-        initialProduct={rfqState.product}
       />
 
       <AuthModal
@@ -990,7 +989,7 @@ export default function App() {
             style={{ padding: '6px 14px', fontSize: 12.5 }}
             onClick={() => setCompareOpen(true)}
           >
-            Compare &amp; Profit
+            Compare Specs
           </button>
           <button
             type="button"

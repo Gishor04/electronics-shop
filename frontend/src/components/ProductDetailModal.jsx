@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   X,
   ShieldCheck,
-  Star,
   MapPin,
-  FileSpreadsheet,
   Truck,
   MessageCircle,
   Download,
@@ -13,31 +11,29 @@ import {
   Send,
 } from 'lucide-react';
 import { api } from '../services/api';
-import { formatLKR, getDiscountPercent, getTierUnitPrice } from '../utils/format';
+import { formatLKR, getDiscountPercent } from '../utils/format';
 
 export default function ProductDetailModal({
   product,
   onClose,
   onBookNow,
-  onOpenRfq,
 }) {
-  const [quantity, setQuantity] = useState(product?.moq || 1);
+  const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState('specs');
   const [copiedLink, setCopiedLink] = useState(false);
   const [enquiry, setEnquiry] = useState({ name: '', phone: '', message: '' });
   const [enquiryStatus, setEnquiryStatus] = useState('');
 
   useEffect(() => {
-    setQuantity(product?.moq || 1);
+    setQuantity(1);
     setActiveTab('specs');
     setEnquiryStatus('');
   }, [product]);
 
   if (!product) return null;
 
-  const activeUnitPrice = getTierUnitPrice(product, quantity);
+  const activeUnitPrice = product.price || 0;
   const lineTotal = activeUnitPrice * quantity;
-  const retailSavings = Math.max(0, (product.price - activeUnitPrice) * quantity);
   const discountPct = getDiscountPercent(product);
 
   const whatsappAskUrl = `https://wa.me/94703043636?text=${encodeURIComponent(
@@ -222,11 +218,8 @@ export default function ProductDetailModal({
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <MapPin size={13} /> {product.supplier?.location || '39 Stanley Road, Jaffna'}
                   </span>
-                  <span>
-                    {product.supplier?.yearsInBusiness || 15} Yrs Showroom • Response Rate:{' '}
-                    <strong>{product.supplier?.responseRate || '99.1%'}</strong>
-                  </span>
-                  <span>Warranty: <strong>{product.warranty}</strong></span>
+                  <span>Warranty: <strong>Warranty Available</strong></span>
+                  <span>Call &amp; WhatsApp: <strong>+94 70 304 3636</strong></span>
                 </div>
               </div>
             </div>
@@ -245,11 +238,6 @@ export default function ProductDetailModal({
                   {product.title}
                 </h2>
                 <div style={{ display: 'flex', gap: 14, alignItems: 'center', fontSize: 13, flexWrap: 'wrap' }}>
-                  <span className="rating-pill">
-                    <Star size={14} fill="#D91921" color="#D91921" />
-                    {product.rating.toFixed(1)} ({product.reviewCount} reviews)
-                  </span>
-                  <span style={{ color: 'var(--espresso-muted)' }}>{product.soldCount} orders</span>
                   <span
                     style={{
                       color: product.stock > 0 ? '#16794B' : '#B91C1C',
@@ -258,62 +246,9 @@ export default function ProductDetailModal({
                   >
                     {product.stock > 0 ? `Available (${product.stock} in stock)` : 'Check Availability'}
                   </span>
+                  <span style={{ color: 'var(--espresso-muted)' }}>Warranty Available</span>
                 </div>
               </div>
-
-              {/* Alibaba Tiered Pricing Grid */}
-              {product.priceTiers && product.priceTiers.length > 0 && (
-                <div
-                  style={{
-                    background: 'var(--surface)',
-                    border: '1px solid var(--linen)',
-                    borderRadius: 12,
-                    padding: 12,
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: 12,
-                      fontWeight: 700,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.05em',
-                      color: 'var(--espresso-muted)',
-                      marginBottom: 8,
-                    }}
-                  >
-                    Wholesale &amp; Retail Tier Pricing (Click tier to apply)
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(92px, 1fr))', gap: 8 }}>
-                    {product.priceTiers.map((tier, idx) => {
-                      const isActive =
-                        quantity >= tier.minQty &&
-                        (tier.maxQty === null || tier.maxQty === undefined || quantity <= tier.maxQty);
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setQuantity(tier.minQty)}
-                          style={{
-                            padding: '8px 10px',
-                            borderRadius: 10,
-                            border: isActive ? '2px solid var(--caramel)' : '1px solid var(--linen)',
-                            background: isActive ? 'var(--caramel-soft)' : 'var(--ivory)',
-                            textAlign: 'left',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          <div style={{ fontSize: 11.5, color: 'var(--espresso-muted)' }}>
-                            {tier.maxQty ? `${tier.minQty}-${tier.maxQty} units` : `${tier.minQty}+ units`}
-                          </div>
-                          <div style={{ fontWeight: 800, fontSize: 14, color: 'var(--espresso)' }}>
-                            {formatLKR(tier.unitPrice)}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
 
               {/* Quantity & Total Row */}
               <div
@@ -329,7 +264,7 @@ export default function ProductDetailModal({
               >
                 <div>
                   <div style={{ fontSize: 12, color: 'var(--espresso-muted)', marginBottom: 4 }}>
-                    Order Quantity ({product.unit})
+                    Quantity ({product.unit})
                   </div>
                   <div className="qty-stepper" style={{ background: 'var(--surface)' }}>
                     <button
@@ -350,21 +285,16 @@ export default function ProductDetailModal({
 
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
-                    Unit: {formatLKR(activeUnitPrice)}
+                    Price: {formatLKR(activeUnitPrice)}
                   </div>
                   <div style={{ fontSize: 21, fontWeight: 800, color: 'var(--espresso)' }}>
                     {formatLKR(lineTotal)}
                   </div>
-                  {retailSavings > 0 && (
-                    <div style={{ fontSize: 11.5, color: '#16794B', fontWeight: 700 }}>
-                      Bulk tier applied! Saving {formatLKR(retailSavings)}
-                    </div>
-                  )}
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="modal-action-2col">
+              {/* Action Button */}
+              <div>
                 <button
                   type="button"
                   onClick={() => {
@@ -372,13 +302,14 @@ export default function ProductDetailModal({
                     onClose();
                   }}
                   style={{
+                    width: '100%',
                     background: '#16794B',
                     color: '#FFFFFF',
                     border: 'none',
                     borderRadius: 999,
-                    padding: '11px 16px',
+                    padding: '12px 18px',
                     fontWeight: 700,
-                    fontSize: 13.5,
+                    fontSize: 14,
                     cursor: 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -388,17 +319,6 @@ export default function ProductDetailModal({
                 >
                   <MessageCircle size={16} />
                   Book Now ({quantity}) via WhatsApp
-                </button>
-                <button
-                  type="button"
-                  className="btn-outline-espresso"
-                  onClick={() => {
-                    onClose();
-                    onOpenRfq(product);
-                  }}
-                >
-                  <FileSpreadsheet size={16} />
-                  Request Bulk Quote (RFQ)
                 </button>
               </div>
 
@@ -454,7 +374,7 @@ export default function ProductDetailModal({
                       ))
                     ) : (
                       <div style={{ padding: 12, fontSize: 13, color: 'var(--espresso-muted)' }}>
-                        Genuine showroom stock with official {product.warranty}.
+                        Genuine showroom stock • {product.warranty || 'Warranty Available'}.
                       </div>
                     )}
                   </div>
@@ -488,7 +408,7 @@ export default function ProductDetailModal({
                       <label>Question about {product.title} *</label>
                       <input
                         required
-                        placeholder="Ask about delivery, warranty, or bulk price..."
+                        placeholder="Ask about delivery, warranty, or availability..."
                         value={enquiry.message}
                         onChange={(e) => setEnquiry((s) => ({ ...s, message: e.target.value }))}
                       />
@@ -520,7 +440,7 @@ export default function ProductDetailModal({
                 }}
               >
                 <Truck size={14} color="var(--caramel)" />
-                <span>Standard 1–3 working days islandwide delivery or free Jaffna showroom pickup.</span>
+                <span>Showroom pickup at 39, Stanley Road, Jaffna or Jaffna delivery arranged on WhatsApp (+94 70 304 3636).</span>
               </div>
             </div>
           </div>

@@ -2157,6 +2157,10 @@ textarea {
   background: #1877F2;
 }
 
+.social-float-btn.tiktok {
+  background: linear-gradient(135deg, #111827 0%, #000000 70%, #25F4EE 140%);
+}
+
 .footer-social-row {
   display: flex;
   flex-wrap: wrap;
@@ -2187,6 +2191,11 @@ textarea {
 .footer-social-link.facebook:hover {
   background: #1877F2;
   border-color: transparent;
+}
+
+.footer-social-link.tiktok:hover {
+  background: #000000;
+  border-color: #25F4EE;
 }
 
 .compare-tray {

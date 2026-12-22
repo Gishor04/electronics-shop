@@ -86,6 +86,7 @@ export const api = {
       body: JSON.stringify(payload),
     }),
   adminGetInquiries: () => request('/api/inquiries'),
+  adminGetCustomers: () => request('/api/auth/customers'),
   adminUpdateInquiryStatus: (id, status) =>
     request(`/api/inquiries/${id}`, {
       method: 'PATCH',

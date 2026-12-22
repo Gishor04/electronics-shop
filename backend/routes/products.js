@@ -219,7 +219,7 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
       moq = 1,
       unit = 'unit',
       imageUrl = '/images/products/smart-tv.jpg',
-      warranty = '2 Years Official Warranty',
+      warranty = 'Warranty Available',
       isFlashDeal = false,
       isFeatured = false,
     } = req.body;
@@ -229,7 +229,7 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
     }
 
     const numericPrice = Number(price);
-    const numericOriginal = Number(originalPrice) || Math.round(numericPrice * 1.12);
+    const numericOriginal = Number(originalPrice) || numericPrice;
     const suffix = Date.now().toString().slice(-4);
     const payload = {
       title: String(title).trim(),
@@ -244,15 +244,14 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
       unit,
       moq: Math.max(1, Number(moq) || 1),
       stock: Math.max(0, Number(stock) || 0),
+      soldCount: 0,
+      rating: 0,
+      reviewCount: 0,
       warranty,
       isFlashDeal: Boolean(isFlashDeal),
       isFeatured: Boolean(isFeatured),
       catalogPriority: 1,
-      priceTiers: [
-        { minQty: 1, maxQty: 2, unitPrice: numericPrice },
-        { minQty: 3, maxQty: 5, unitPrice: Math.round(numericPrice * 0.96) },
-        { minQty: 6, maxQty: null, unitPrice: Math.round(numericPrice * 0.92) },
-      ],
+      priceTiers: [],
     };
 
     if (!isDbConnected()) {

@@ -1,6 +1,5 @@
-import { useState } from 'react';
-import { X, Scale, TrendingUp, MessageCircle, Star, Trash2 } from 'lucide-react';
-import { formatLKR, getLowestTierPrice, getTierUnitPrice } from '../utils/format';
+import { X, Scale, MessageCircle, Trash2 } from 'lucide-react';
+import { formatLKR } from '../utils/format';
 
 export default function CompareProfitModal({
   isOpen,
@@ -11,25 +10,12 @@ export default function CompareProfitModal({
   onAddCompare,
   onBookNow,
 }) {
-  const [dealerProductId, setDealerProductId] = useState('');
-  const [dealerQty, setDealerQty] = useState(10);
-  const [markupPct, setMarkupPct] = useState(18);
-
   if (!isOpen) return null;
 
   const selectedProducts =
     compareIds.length > 0
       ? products.filter((p) => compareIds.includes(p._id))
       : products.slice(0, 3);
-
-  const profitProduct =
-    products.find((p) => p._id === dealerProductId) || selectedProducts[0] || products[0];
-
-  const wholesaleUnit = profitProduct ? getTierUnitPrice(profitProduct, dealerQty) : 0;
-  const resaleUnit = Math.round(wholesaleUnit * (1 + markupPct / 100));
-  const unitProfit = resaleUnit - wholesaleUnit;
-  const totalInvestment = wholesaleUnit * dealerQty;
-  const totalNetProfit = unitProfit * dealerQty;
 
   return (
     <div className="overlay-backdrop" onClick={onClose}>
@@ -39,10 +25,10 @@ export default function CompareProfitModal({
             <Scale size={20} color="var(--caramel)" />
             <div>
               <div style={{ fontWeight: 800, fontSize: 16 }}>
-                Side-by-Side Spec Comparator &amp; Dealer Profit Simulator
+                Side-by-Side Spec Comparator
               </div>
               <div style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
-                Compare appliances directly &amp; calculate wholesale resale profit margins
+                Compare appliances directly by price, stock &amp; specifications
               </div>
             </div>
           </div>
@@ -89,7 +75,7 @@ export default function CompareProfitModal({
           )}
 
           {/* Side-by-Side Table */}
-          <div className="admin-table-wrap" style={{ marginBottom: 20 }}>
+          <div className="admin-table-wrap">
             <table className="admin-table">
               <thead>
                 <tr>
@@ -128,7 +114,7 @@ export default function CompareProfitModal({
                   ))}
                 </tr>
                 <tr>
-                  <td><strong>Single Unit Price</strong></td>
+                  <td><strong>Price</strong></td>
                   {selectedProducts.map((p) => (
                     <td key={p._id} style={{ fontWeight: 800, fontSize: 15, color: 'var(--caramel)' }}>
                       {formatLKR(p.price)}
@@ -136,28 +122,17 @@ export default function CompareProfitModal({
                   ))}
                 </tr>
                 <tr>
-                  <td><strong>Lowest Bulk Tier</strong></td>
+                  <td><strong>Stock</strong></td>
                   {selectedProducts.map((p) => (
-                    <td key={p._id} style={{ fontWeight: 700, color: 'var(--success)' }}>
-                      {formatLKR(getLowestTierPrice(p))} / {p.unit}
+                    <td key={p._id} style={{ fontWeight: 700, color: p.stock > 0 ? '#16794B' : '#B91C1C' }}>
+                      {p.stock > 0 ? `${p.stock} In Stock` : 'Check Showroom'}
                     </td>
                   ))}
                 </tr>
                 <tr>
                   <td><strong>Warranty</strong></td>
                   {selectedProducts.map((p) => (
-                    <td key={p._id}>{p.warranty}</td>
-                  ))}
-                </tr>
-                <tr>
-                  <td><strong>Rating &amp; Sold</strong></td>
-                  {selectedProducts.map((p) => (
-                    <td key={p._id}>
-                      <span className="rating-pill">
-                        <Star size={13} fill="var(--gold)" color="var(--gold)" />
-                        {p.rating.toFixed(1)} • {p.soldCount} sold
-                      </span>
-                    </td>
+                    <td key={p._id}>{p.warranty || 'Warranty Available'}</td>
                   ))}
                 </tr>
                 <tr>
@@ -208,102 +183,6 @@ export default function CompareProfitModal({
               </tbody>
             </table>
           </div>
-
-          {/* Unique Reseller / Dealer Profit Calculator */}
-          {profitProduct && (
-            <div className="form-card" style={{ background: 'var(--linen-light)', borderColor: 'var(--caramel)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                <TrendingUp size={18} color="var(--caramel)" />
-                <h3 style={{ margin: 0, fontSize: 16 }}>
-                  Shop Dealer &amp; Reseller Bulk Profit Estimator
-                </h3>
-              </div>
-
-              <div className="form-grid-2" style={{ marginBottom: 12 }}>
-                <div className="field-group" style={{ marginBottom: 0 }}>
-                  <label>Select Product for Wholesale Lot</label>
-                  <select
-                    className="field-input"
-                    value={profitProduct._id}
-                    onChange={(e) => setDealerProductId(e.target.value)}
-                  >
-                    {products.map((p) => (
-                      <option key={p._id} value={p._id}>
-                        {p.brand} — {p.title}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="form-grid-2">
-                  <div className="field-group" style={{ marginBottom: 0 }}>
-                    <label>Order Quantity ({dealerQty} units)</label>
-                    <input
-                      type="number"
-                      min="1"
-                      className="field-input"
-                      value={dealerQty}
-                      onChange={(e) => setDealerQty(Math.max(1, Number(e.target.value) || 1))}
-                    />
-                  </div>
-                  <div className="field-group" style={{ marginBottom: 0 }}>
-                    <label>Resale Markup ({markupPct}%)</label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="100"
-                      className="field-input"
-                      value={markupPct}
-                      onChange={(e) => setMarkupPct(Math.max(1, Number(e.target.value) || 1))}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="admin-stats-grid" style={{ marginBottom: 12 }}>
-                <div className="admin-stat-box">
-                  <div style={{ fontSize: 11.5, color: 'var(--espresso-muted)' }}>Your Bulk Unit Cost</div>
-                  <strong style={{ fontSize: 17 }}>{formatLKR(wholesaleUnit)}</strong>
-                </div>
-                <div className="admin-stat-box">
-                  <div style={{ fontSize: 11.5, color: 'var(--espresso-muted)' }}>Suggested Retail Price</div>
-                  <strong style={{ fontSize: 17 }}>{formatLKR(resaleUnit)}</strong>
-                </div>
-                <div className="admin-stat-box">
-                  <div style={{ fontSize: 11.5, color: 'var(--espresso-muted)' }}>Batch Capital</div>
-                  <strong style={{ fontSize: 17 }}>{formatLKR(totalInvestment)}</strong>
-                </div>
-                <div className="admin-stat-box" style={{ background: 'var(--success-bg)', borderColor: 'var(--success)' }}>
-                  <div style={{ fontSize: 11.5, color: 'var(--success)', fontWeight: 700 }}>Estimated Net Profit</div>
-                  <strong style={{ fontSize: 18, color: 'var(--success)' }}>{formatLKR(totalNetProfit)}</strong>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onBookNow(profitProduct, dealerQty);
-                }}
-                style={{
-                  background: '#16794B',
-                  color: '#FFFFFF',
-                  border: 'none',
-                  borderRadius: 999,
-                  padding: '10px 18px',
-                  fontSize: 13.5,
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 7,
-                }}
-              >
-                <MessageCircle size={15} />
-                Book Wholesale Lot ({dealerQty} × {profitProduct.brand}) at {formatLKR(wholesaleUnit)}/unit
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </div>

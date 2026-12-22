@@ -3,7 +3,6 @@ import {
   Search,
   ShieldCheck,
   MapPin,
-  FileSpreadsheet,
   Heart,
   Palette,
   ChevronDown,
@@ -42,6 +41,7 @@ const SUB_TYPE_GROUPS = {
     { label: 'Candy 10.5kg 6-in-1 Laundry Combo', q: 'Candy' },
     { label: 'LMG 9kg 6-in-1 Laundry Combo', q: 'LMG' },
     { label: 'Innovex DDN 240 5-in-1 Home Combo', q: 'DDN 240' },
+    { label: 'Intex & Akita 10-in-1 Kitchen Combo', q: 'Kitchen' },
   ],
 };
 
@@ -59,7 +59,6 @@ export default function Header({
   savedCount,
   showSavedOnly,
   onToggleSavedOnly,
-  onOpenRfq,
   onOpenBranches,
   currentUser,
   onOpenAuth,
@@ -156,11 +155,6 @@ export default function Header({
               <strong>Call &amp; WhatsApp:</strong> +94 70 304 3636
             </span>
 
-            <button type="button" className="top-bar-link-btn" onClick={onOpenRfq}>
-              <ShieldCheck size={13} className="top-bar-accent" />
-              Corporate &amp; Wholesale Orders
-            </button>
-
             <button type="button" className="top-bar-link-btn" onClick={onOpenBranches}>
               <MapPin size={12} className="top-bar-accent" />
               Showroom &amp; Store Locator
@@ -251,11 +245,6 @@ export default function Header({
             </form>
 
             <div className="header-actions">
-              <button type="button" className="header-btn" onClick={onOpenRfq}>
-                <FileSpreadsheet size={15} />
-                <span>Bulk Quote</span>
-              </button>
-
               <button
                 type="button"
                 className="header-btn"

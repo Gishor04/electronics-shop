@@ -11,7 +11,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { api } from '../services/api';
-import { formatLKR, getTierUnitPrice } from '../utils/format';
+import { formatLKR } from '../utils/format';
 
 const WHATSAPP_NUMBER = '94703043636';
 const WHATSAPP_DISPLAY = '+94 70 304 3636';
@@ -45,7 +45,7 @@ function buildWhatsAppOrderText({
   const deliveryLabel =
     customer.deliveryType === 'showroom_pickup'
       ? 'Showroom Pickup (39, Stanley Road, Jaffna)'
-      : `Islandwide Delivery (${customer.city || 'Jaffna'})`;
+      : `Jaffna Delivery — Arranged (${customer.city || 'Jaffna'})`;
   lines.push(`Fulfillment: ${deliveryLabel}`);
 
   if (customer.deliveryType !== 'showroom_pickup' && customer.address) {
@@ -74,9 +74,9 @@ function buildWhatsAppOrderText({
   if (bulkSavings > 0) {
     lines.push(`Bulk Tier Savings: -${formatLKR(bulkSavings)}`);
   }
-  lines.push(`Delivery: ${shippingFee === 0 ? 'FREE' : formatLKR(shippingFee)}`);
+  lines.push(`Delivery / Pickup: ${customer.deliveryType === 'showroom_pickup' ? 'Jaffna Showroom Pickup' : 'Jaffna Delivery (By Arrangement)'}`);
   lines.push(`*Total Payable: ${formatLKR(total)}*`);
-  lines.push('', 'Please confirm availability and dispatch timing. Thank you!');
+  lines.push('', 'Please share bank account details so I can deposit & send the receipt on WhatsApp. Thank you!');
 
   return lines.join('\n');
 }
@@ -121,19 +121,16 @@ export default function CheckoutModal({
   if (!isOpen) return null;
 
   let subtotal = 0;
-  let retailTotal = 0;
   const computedItems = cartItems.map((item) => {
-    const unitPrice = getTierUnitPrice(item.product, item.quantity);
+    const unitPrice = item.product.price || 0;
     const lineTotal = unitPrice * item.quantity;
     subtotal += lineTotal;
-    retailTotal += item.product.price * item.quantity;
     return { ...item, unitPrice, lineTotal };
   });
 
-  const bulkSavings = Math.max(0, retailTotal - subtotal);
-  const shippingFee =
-    customer.deliveryType === 'showroom_pickup' || subtotal >= 75000 ? 0 : 1250;
-  const total = subtotal + shippingFee;
+  const bulkSavings = 0;
+  const shippingFee = 0;
+  const total = subtotal;
 
   async function handleSubmitOrder(e) {
     e.preventDefault();
@@ -258,7 +255,7 @@ export default function CheckoutModal({
                   : `Confirm & Send Order via WhatsApp (${WHATSAPP_DISPLAY})`}
               </h3>
               <span style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
-                No online payment required • Direct YK Plaza showroom confirmation on WhatsApp
+                WhatsApp booking + Bank deposit receipt confirmation
               </span>
             </div>
           </div>
@@ -440,9 +437,10 @@ export default function CheckoutModal({
                       style={{ flexShrink: 0, marginTop: 2 }}
                     />
                     <div style={{ fontSize: 13, color: '#143D29', lineHeight: 1.5 }}>
-                      <strong>Direct WhatsApp Ordering Enabled:</strong> No card or online payment
-                      needed. Enter your details below and click confirm to send your complete order
-                      directly to <strong>YK Plaza WhatsApp ({WHATSAPP_DISPLAY})</strong>.
+                      <strong>Direct WhatsApp &amp; Bank Deposit Ordering:</strong> Confirm your order
+                      on WhatsApp (<strong>{WHATSAPP_DISPLAY}</strong>), deposit to YK Plaza&apos;s
+                      bank account, and send your bank deposit receipt on WhatsApp for Jaffna
+                      showroom pickup or local delivery arrangement.
                     </div>
                   </div>
 
@@ -460,7 +458,7 @@ export default function CheckoutModal({
                           setCustomer((c) => ({ ...c, deliveryType: 'delivery' }))
                         }
                       >
-                        <Truck size={15} /> Islandwide Delivery
+                        <Truck size={15} /> Jaffna Delivery (Arranged)
                       </button>
                       <button
                         type="button"
@@ -564,8 +562,8 @@ export default function CheckoutModal({
                           fontSize: 13,
                         }}
                       >
-                        <strong>Pickup Point:</strong> YK Plaza Head Showroom — 39, Stanley Road,
-                        Jaffna (+94 70 304 3636). Zero shipping fee.
+                        <strong>Pickup Point:</strong> YK Plaza Showroom — 39, Stanley Road,
+                        Jaffna (+94 70 304 3636). Helpers assist with loading at pickup.
                         <div className="form-field" style={{ marginTop: 10 }}>
                           <label>Pickup Notes (Optional)</label>
                           <input
@@ -619,15 +617,9 @@ export default function CheckoutModal({
                     <span>Items Subtotal</span>
                     <strong>{formatLKR(subtotal)}</strong>
                   </div>
-                  {bulkSavings > 0 && (
-                    <div className="summary-line" style={{ color: '#2E7D32' }}>
-                      <span>Bulk Tier Savings</span>
-                      <strong>-{formatLKR(bulkSavings)}</strong>
-                    </div>
-                  )}
                   <div className="summary-line">
-                    <span>Shipping</span>
-                    <strong>{shippingFee === 0 ? 'FREE' : formatLKR(shippingFee)}</strong>
+                    <span>Transport / Delivery</span>
+                    <strong>{customer.deliveryType === 'showroom_pickup' ? 'Showroom Pickup' : 'Arranged via WhatsApp'}</strong>
                   </div>
                   <div className="summary-total">
                     <span>Total Estimate</span>
@@ -649,7 +641,7 @@ export default function CheckoutModal({
                     }}
                   >
                     <ShieldCheck size={14} style={{ flexShrink: 0 }} />
-                    <span>Pay at showroom or on delivery after WhatsApp confirmation</span>
+                    <span>Bank deposit + send receipt on WhatsApp ({WHATSAPP_DISPLAY})</span>
                   </div>
 
                   {error && (

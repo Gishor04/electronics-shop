@@ -149,10 +149,9 @@ router.post('/', optionalAuth, async (req, res) => {
       });
     }
 
-    const bulkSavings = Math.max(0, retailTotal - subtotal);
-    const shippingFee =
-      normalizedCustomer.deliveryType === 'showroom_pickup' || subtotal >= 75000 ? 0 : 1250;
-    const total = subtotal + shippingFee;
+    const bulkSavings = 0;
+    const shippingFee = 0;
+    const total = subtotal;
 
     const orderNumber = `YKP-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;
     const gatewayStatus = getPaymentGatewayStatus();

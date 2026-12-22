@@ -21,7 +21,7 @@ const BRANCHES = [
     phone: '+94 70 304 3636',
     tel: '+94703043636',
     hours: 'Mon – Sun: 9:00 AM – 8:00 PM',
-    services: ['TV & Smart Display Experience Zone', 'Wholesale Dispatch Desk', 'Showroom Pickup'],
+    services: ['TV & Smart Display Experience Zone', 'Showroom Sales & WhatsApp Desk', 'Showroom Pickup'],
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=39+Stanley+Road+Jaffna+Sri+Lanka',
   },
   {

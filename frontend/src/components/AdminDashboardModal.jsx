@@ -8,6 +8,7 @@ import {
   Plus,
   Trash2,
   Zap,
+  Users,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { formatLKR } from '../utils/format';
@@ -28,9 +29,10 @@ const PRESET_IMAGES = [
 ];
 
 export default function AdminDashboardModal({ isOpen, onClose, products, onProductsChanged }) {
-  const [tab, setTab] = useState('products'); // 'products' | 'orders' | 'inquiries'
+  const [tab, setTab] = useState('products'); // 'products' | 'orders' | 'customers' | 'inquiries'
   const [orders, setOrders] = useState([]);
   const [inquiries, setInquiries] = useState([]);
+  const [customers, setCustomers] = useState([]);
   const [loadingData, setLoadingData] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [feedback, setFeedback] = useState('');
@@ -55,12 +57,14 @@ export default function AdminDashboardModal({ isOpen, onClose, products, onProdu
   async function loadAdminData() {
     setLoadingData(true);
     try {
-      const [ordRes, inqRes] = await Promise.all([
+      const [ordRes, inqRes, custRes] = await Promise.all([
         api.adminGetOrders(),
         api.adminGetInquiries(),
+        api.adminGetCustomers(),
       ]);
       setOrders(ordRes.orders || []);
       setInquiries(inqRes.inquiries || []);
+      setCustomers(custRes.customers || []);
     } catch (err) {
       setFeedback(err.message);
     } finally {
@@ -148,7 +152,7 @@ export default function AdminDashboardModal({ isOpen, onClose, products, onProdu
             <div>
               <div style={{ fontWeight: 800, fontSize: 16 }}>YK Plaza Admin Console</div>
               <div style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
-                Manage Inventory, Customer Orders &amp; Wholesale RFQs
+                Manage Inventory, Customer Orders, Registered Customers &amp; Enquiries
               </div>
             </div>
           </div>
@@ -173,8 +177,8 @@ export default function AdminDashboardModal({ isOpen, onClose, products, onProdu
               <strong style={{ fontSize: 22 }}>{formatLKR(totalRevenue)}</strong>
             </div>
             <div className="admin-stat-box">
-              <div style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>Wholesale RFQs</div>
-              <strong style={{ fontSize: 22 }}>{inquiries.length}</strong>
+              <div style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>Registered Customers</div>
+              <strong style={{ fontSize: 22 }}>{customers.length}</strong>
             </div>
           </div>
 
@@ -215,11 +219,19 @@ export default function AdminDashboardModal({ isOpen, onClose, products, onProdu
               </button>
               <button
                 type="button"
+                className={`brand-pill ${tab === 'customers' ? 'active' : ''}`}
+                onClick={() => setTab('customers')}
+              >
+                <Users size={13} style={{ marginRight: 5, verticalAlign: 'middle' }} />
+                Customers ({customers.length})
+              </button>
+              <button
+                type="button"
                 className={`brand-pill ${tab === 'inquiries' ? 'active' : ''}`}
                 onClick={() => setTab('inquiries')}
               >
                 <FileSpreadsheet size={13} style={{ marginRight: 5, verticalAlign: 'middle' }} />
-                Bulk RFQs ({inquiries.length})
+                Enquiries ({inquiries.length})
               </button>
             </div>
 
@@ -452,6 +464,38 @@ export default function AdminDashboardModal({ isOpen, onClose, products, onProdu
             </div>
           )}
 
+          {/* Registered Customers Table */}
+          {tab === 'customers' && (
+            <div className="admin-table-wrap">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Customer Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Signed Up</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {customers.length === 0 ? (
+                    <tr>
+                      <td colSpan={4}>No registered customers yet.</td>
+                    </tr>
+                  ) : (
+                    customers.map((c) => (
+                      <tr key={c.id}>
+                        <td style={{ fontWeight: 700 }}>{c.name}</td>
+                        <td>{c.email}</td>
+                        <td>{c.phone || '—'}</td>
+                        <td>{c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '—'}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+
           {/* Inquiries Table */}
           {tab === 'inquiries' && (
             <div className="admin-table-wrap">
@@ -468,7 +512,7 @@ export default function AdminDashboardModal({ isOpen, onClose, products, onProdu
                 <tbody>
                   {inquiries.length === 0 ? (
                     <tr>
-                      <td colSpan={5}>No bulk quote requests yet.</td>
+                      <td colSpan={5}>No customer enquiries yet.</td>
                     </tr>
                   ) : (
                     inquiries.map((inq) => (

@@ -2,7 +2,7 @@ import express from 'express';
 import User from '../models/User.js';
 import { isDbConnected } from '../db.js';
 import { memoryStore } from '../utils/memoryStore.js';
-import { hashPassword, requireAuth, signToken, verifyPassword } from '../utils/auth.js';
+import { hashPassword, requireAdmin, requireAuth, signToken, verifyPassword } from '../utils/auth.js';
 
 const router = express.Router();
 
@@ -112,6 +112,35 @@ router.get('/me', requireAuth, async (req, res) => {
     res.json({ user: sanitizeUser(user) });
   } catch (err) {
     res.status(500).json({ message: 'Failed to load profile', error: err.message });
+  }
+});
+
+// GET /api/auth/customers - Admin list registered customers
+router.get('/customers', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    if (!isDbConnected()) {
+      const customers = memoryStore.users
+        .filter((u) => u.role === 'customer')
+        .map(sanitizeUser);
+      return res.json({ customers });
+    }
+    const users = await User.find({ role: 'customer' })
+      .sort({ createdAt: -1 })
+      .select('name email phone companyName role createdAt')
+      .lean();
+    res.json({
+      customers: users.map((u) => ({
+        id: u._id,
+        name: u.name,
+        email: u.email,
+        phone: u.phone,
+        companyName: u.companyName,
+        role: u.role,
+        createdAt: u.createdAt,
+      })),
+    });
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to load customers', error: err.message });
   }
 });
 

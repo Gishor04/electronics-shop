@@ -2,7 +2,6 @@ import {
   ChevronRight,
   ShieldCheck,
   Truck,
-  FileSpreadsheet,
   MessageCircle,
   Award,
   Sun,
@@ -10,12 +9,12 @@ import {
   QrCode,
   ArrowRight,
   CheckCircle2,
+  MapPin,
 } from 'lucide-react';
 
 export default function HeroMarketplace({
   onJumpToFlashDeals,
   onJumpToCatalog,
-  onOpenRfq,
   onOpenPowerCalc,
   onOpenCompare,
   onOpenWarranty,
@@ -23,7 +22,7 @@ export default function HeroMarketplace({
   const quickTools = [
     {
       id: 'power',
-      kicker: 'Exclusive Tool',
+      kicker: 'Smart Planner',
       title: 'Solar & Electricity Bill Planner',
       sub: 'Match inverter kW & estimate monthly bill',
       icon: Sun,
@@ -31,17 +30,17 @@ export default function HeroMarketplace({
     },
     {
       id: 'compare',
-      kicker: 'Dealer Advantage',
-      title: 'Spec Compare & Profit Simulator',
-      sub: 'Compare 3 items + calculate reseller profit',
+      kicker: 'Smart Tool',
+      title: 'Side-by-Side Spec Compare',
+      sub: 'Compare up to 3 appliances side-by-side',
       icon: Scale,
       onClick: onOpenCompare,
     },
     {
       id: 'warranty',
-      kicker: 'Paperless Care',
+      kicker: 'Showroom Care',
       title: 'Digital Warranty & Service Vault',
-      sub: 'Verify E-Warranty QR & book technicians',
+      sub: 'Check warranty coverage & service help',
       icon: QrCode,
       onClick: onOpenWarranty,
     },
@@ -93,12 +92,12 @@ export default function HeroMarketplace({
 
                     <div className="hero-intro-block hero-anim hero-anim-3">
                       <p className="hero-desc">
-                        Serving families, resellers, and corporate buyers from{' '}
+                        Serving families and businesses from{' '}
                         <strong>39, Stanley Road, Jaffna</strong> since 2011, YK Plaza is recognized
                         as an <strong>All-Island Top Dealer</strong> by Samsung, Panasonic, Singer,
-                        and Innovex (2025–2026). Every TV, washing machine, refrigerator, and Mega
-                        Combo includes genuine showroom stock, official brand warranty cards,
-                        technician support, and instant WhatsApp booking on{' '}
+                        and Innovex (2025–2026). Browse verified showroom TVs, washing machines,
+                        refrigerators, and Mega Combo offers with warranty available and easy
+                        WhatsApp ordering &amp; bank deposit confirmation on{' '}
                         <strong>+94 70 304 3636</strong>.
                       </p>
 
@@ -109,11 +108,11 @@ export default function HeroMarketplace({
                         </span>
                         <span className="hero-highlight-pill">
                           <CheckCircle2 size={13} />
-                          Official Brand Warranty
+                          Warranty Available
                         </span>
                         <span className="hero-highlight-pill">
                           <CheckCircle2 size={13} />
-                          Free Delivery Above Rs. 75,000
+                          WhatsApp &amp; Bank Deposit
                         </span>
                       </div>
                     </div>
@@ -201,21 +200,20 @@ export default function HeroMarketplace({
 
             <div className="hub-perks">
               <div className="hub-perk">
+                <MapPin size={15} color="var(--caramel)" />
+                <span>Showroom pickup at 39, Stanley Rd, Jaffna</span>
+              </div>
+              <div className="hub-perk">
                 <Truck size={15} color="var(--caramel)" />
-                <span>Free delivery on orders above Rs. 75,000</span>
+                <span>Jaffna local delivery arranged via WhatsApp</span>
               </div>
               <div className="hub-perk">
                 <MessageCircle size={15} color="#16794B" />
                 <span>
-                  WhatsApp Desk: <strong>+94 70 304 3636</strong>
+                  Orders &amp; Bank Receipt: <strong>+94 70 304 3636</strong>
                 </span>
               </div>
             </div>
-
-            <button type="button" className="btn-outline-espresso" onClick={onOpenRfq}>
-              <FileSpreadsheet size={15} />
-              Get Custom Dealer Price
-            </button>
           </aside>
         </div>
       </div>
