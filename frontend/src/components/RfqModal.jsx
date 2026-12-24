@@ -46,7 +46,7 @@ export default function RfqModal({ isOpen, onClose, initialProduct }) {
             <div>
               <div style={{ fontWeight: 800, fontSize: 16 }}>Request Wholesale Quotation (RFQ)</div>
               <div style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
-                Direct dealer pricing from YK Plaza Jaffna
+                Direct dealer pricing from YK Plaza
               </div>
             </div>
           </div>

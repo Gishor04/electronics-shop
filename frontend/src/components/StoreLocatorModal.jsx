@@ -14,7 +14,7 @@ import {
 const BRANCHES = [
   {
     id: 'jaffna-hq',
-    name: 'YK Plaza Flagship Showroom — Jaffna',
+    name: 'YK Plaza Flagship Showroom',
     type: 'Flagship Plaza',
     city: 'Jaffna',
     address: '39, Stanley Road, Jaffna',
@@ -80,9 +80,9 @@ export default function StoreLocatorModal({ isOpen, onClose }) {
               <MapPin size={20} />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: 18 }}>YK Plaza Jaffna Showroom &amp; Store Locator</h3>
+              <h3 style={{ margin: 0, fontSize: 18 }}>YK Plaza Showroom &amp; Store Locator</h3>
               <span style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
-                Visit our Jaffna flagship showroom &amp; pickup desk
+                Visit our flagship showroom &amp; pickup desk
               </span>
             </div>
           </div>

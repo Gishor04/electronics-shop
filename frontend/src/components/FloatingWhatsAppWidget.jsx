@@ -6,7 +6,7 @@ const WHATSAPP_NUMBER = '94703043636';
 const QUICK_TOPICS = [
   'Check product availability & showroom price',
   'Confirm WhatsApp order & bank deposit receipt',
-  'Arrange Jaffna local delivery / showroom pickup',
+  'Arrange local delivery / showroom pickup',
   'Product specifications or stock inquiry',
 ];
 

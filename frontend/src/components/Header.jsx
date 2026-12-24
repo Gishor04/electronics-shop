@@ -41,6 +41,8 @@ const SUB_TYPE_GROUPS = {
     { label: 'Samsung 32" Smart TV 7-in-1 Combo', q: 'Samsung 32' },
     { label: 'Candy 10.5kg 6-in-1 Laundry Combo', q: 'Candy' },
     { label: 'LMG 9kg 6-in-1 Laundry Combo', q: 'LMG' },
+    { label: 'Innovex Fridge 5-in-1 Home Combo', q: 'Fridge 5-in-1' },
+    { label: 'Innovex 7kg Washer 6-in-1 Combo', q: '7kg Washing Machine 6-in-1' },
     { label: 'Intex & Akita 10-in-1 Kitchen Combo', q: 'Kitchen' },
   ],
 };
@@ -258,7 +260,7 @@ export default function Header({
               </div>
               <div>
                 <div className="brand-title">YK PLAZA</div>
-                <div className="brand-sub">Jaffna’s #1 Electronics</div>
+                <div className="brand-sub">Home Appliances &amp; Electronics</div>
               </div>
             </button>
 

@@ -45,7 +45,7 @@ function buildWhatsAppOrderText({
   const deliveryLabel =
     customer.deliveryType === 'showroom_pickup'
       ? 'Showroom Pickup (39, Stanley Road, Jaffna)'
-      : `Jaffna Delivery — Arranged (${customer.city || 'Jaffna'})`;
+      : `Delivery — Arranged (${customer.city || 'Sri Lanka'})`;
   lines.push(`Fulfillment: ${deliveryLabel}`);
 
   if (customer.deliveryType !== 'showroom_pickup' && customer.address) {
@@ -74,7 +74,7 @@ function buildWhatsAppOrderText({
   if (bulkSavings > 0) {
     lines.push(`Bulk Tier Savings: -${formatLKR(bulkSavings)}`);
   }
-  lines.push(`Delivery / Pickup: ${customer.deliveryType === 'showroom_pickup' ? 'Jaffna Showroom Pickup' : 'Jaffna Delivery (By Arrangement)'}`);
+  lines.push(`Delivery / Pickup: ${customer.deliveryType === 'showroom_pickup' ? 'Showroom Pickup' : 'Home Delivery (By Arrangement)'}`);
   lines.push(`*Total Payable: ${formatLKR(total)}*`);
   lines.push('', 'Please share bank account details so I can deposit & send the receipt on WhatsApp. Thank you!');
 
@@ -439,7 +439,7 @@ export default function CheckoutModal({
                     <div style={{ fontSize: 13, color: '#143D29', lineHeight: 1.5 }}>
                       <strong>Direct WhatsApp &amp; Bank Deposit Ordering:</strong> Confirm your order
                       on WhatsApp (<strong>{WHATSAPP_DISPLAY}</strong>), deposit to YK Plaza&apos;s
-                      bank account, and send your bank deposit receipt on WhatsApp for Jaffna
+                      bank account, and send your bank deposit receipt on WhatsApp for
                       showroom pickup or local delivery arrangement.
                     </div>
                   </div>
@@ -458,7 +458,7 @@ export default function CheckoutModal({
                           setCustomer((c) => ({ ...c, deliveryType: 'delivery' }))
                         }
                       >
-                        <Truck size={15} /> Jaffna Delivery (Arranged)
+                        <Truck size={15} /> Delivery (Arranged)
                       </button>
                       <button
                         type="button"
@@ -469,7 +469,7 @@ export default function CheckoutModal({
                           setCustomer((c) => ({ ...c, deliveryType: 'showroom_pickup' }))
                         }
                       >
-                        <Store size={15} /> Jaffna Showroom Pickup
+                        <Store size={15} /> Showroom Pickup
                       </button>
                     </div>
 

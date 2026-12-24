@@ -9,6 +9,7 @@ import {
   ArrowRight,
   CheckCircle2,
   MapPin,
+  Clock,
 } from 'lucide-react';
 
 export default function HeroMarketplace({
@@ -37,9 +38,9 @@ export default function HeroMarketplace({
     },
     {
       id: 'showroom',
-      kicker: 'Jaffna Flagship',
+      kicker: 'Flagship Showroom',
       title: 'Showroom & Store Locator',
-      sub: '39, Stanley Road • Directions & Call',
+      sub: '39, Stanley Road • Mon–Sat 8AM–8PM',
       icon: MapPin,
       onClick: onOpenBranches,
     },
@@ -81,7 +82,7 @@ export default function HeroMarketplace({
                       </div>
                       <div className="hero-eyebrow hero-anim hero-anim-1">
                         <Award size={14} />
-                        YK Plaza Jaffna • Trusted Showroom Since 2011
+                        YK Plaza • Trusted Showroom Since 2011
                       </div>
                     </div>
 
@@ -91,8 +92,8 @@ export default function HeroMarketplace({
 
                     <div className="hero-intro-block hero-anim hero-anim-3">
                       <p className="hero-desc">
-                        Serving families and businesses from{' '}
-                        <strong>39, Stanley Road, Jaffna</strong> since 2011, YK Plaza is recognized
+                        Serving families and businesses across Sri Lanka since 2011 (Showroom:{' '}
+                        <strong>39, Stanley Road, Jaffna</strong>), YK Plaza is recognized
                         as an <strong>All-Island Top Dealer</strong> by Samsung, Panasonic, Singer,
                         and Innovex (2025–2026). Browse verified showroom TVs, washing machines,
                         refrigerators, and Mega Combo offers with easy WhatsApp ordering &amp; bank
@@ -101,8 +102,12 @@ export default function HeroMarketplace({
 
                       <div className="hero-highlights">
                         <span className="hero-highlight-pill">
+                          <Clock size={13} />
+                          Open Mon – Sat: 8:00 AM – 8:00 PM • Sun: Closed
+                        </span>
+                        <span className="hero-highlight-pill">
                           <CheckCircle2 size={13} />
-                          Since 2011 • Jaffna Flagship
+                          Since 2011 • Authorized Dealer
                         </span>
                         <span className="hero-highlight-pill">
                           <CheckCircle2 size={13} />
@@ -198,12 +203,18 @@ export default function HeroMarketplace({
 
             <div className="hub-perks">
               <div className="hub-perk">
+                <Clock size={15} color="var(--caramel)" />
+                <span>
+                  <strong>Mon – Sat:</strong> 8:00 AM – 8:00 PM • <strong>Sun:</strong> Closed
+                </span>
+              </div>
+              <div className="hub-perk">
                 <MapPin size={15} color="var(--caramel)" />
                 <span>Showroom pickup at 39, Stanley Rd, Jaffna</span>
               </div>
               <div className="hub-perk">
                 <Truck size={15} color="var(--caramel)" />
-                <span>Jaffna local delivery arranged via WhatsApp</span>
+                <span>Local &amp; islandwide delivery arranged via WhatsApp</span>
               </div>
               <div className="hub-perk">
                 <MessageCircle size={15} color="#16794B" />

@@ -48,6 +48,11 @@ export const api = {
       body: JSON.stringify(payload),
     }),
   getMe: () => request('/api/auth/me'),
+  changePassword: (payload) =>
+    request('/api/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 
   // Orders & Customer Orders
   createOrder: (payload) =>

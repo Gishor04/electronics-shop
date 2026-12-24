@@ -9,6 +9,9 @@ import {
   Trash2,
   Zap,
   Users,
+  KeyRound,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { formatLKR } from '../utils/format';
@@ -29,13 +32,20 @@ const PRESET_IMAGES = [
 ];
 
 export default function AdminDashboardModal({ isOpen, onClose, products, onProductsChanged }) {
-  const [tab, setTab] = useState('products'); // 'products' | 'orders' | 'customers' | 'inquiries'
+  const [tab, setTab] = useState('products'); // 'products' | 'orders' | 'customers' | 'inquiries' | 'password'
   const [orders, setOrders] = useState([]);
   const [inquiries, setInquiries] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [loadingData, setLoadingData] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [showPwd, setShowPwd] = useState(false);
+  const [pwdSaving, setPwdSaving] = useState(false);
 
   const [newProduct, setNewProduct] = useState({
     title: '',
@@ -140,6 +150,32 @@ export default function AdminDashboardModal({ isOpen, onClose, products, onProdu
     }
   }
 
+  async function handleChangePassword(e) {
+    e.preventDefault();
+    setFeedback('');
+    if (passwordForm.newPassword.length < 6) {
+      setFeedback('New password must be at least 6 characters.');
+      return;
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      setFeedback('New password and confirmation do not match.');
+      return;
+    }
+    setPwdSaving(true);
+    try {
+      const res = await api.changePassword({
+        currentPassword: passwordForm.currentPassword,
+        newPassword: passwordForm.newPassword,
+      });
+      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setFeedback(res.message || 'Admin password updated successfully!');
+    } catch (err) {
+      setFeedback(err.message);
+    } finally {
+      setPwdSaving(false);
+    }
+  }
+
   return (
     <div className="overlay-backdrop" onClick={onClose}>
       <div className="modal-card" style={{ maxWidth: 1120 }} onClick={(e) => e.stopPropagation()}>
@@ -229,6 +265,17 @@ export default function AdminDashboardModal({ isOpen, onClose, products, onProdu
               >
                 <FileSpreadsheet size={13} style={{ marginRight: 5, verticalAlign: 'middle' }} />
                 Enquiries ({inquiries.length})
+              </button>
+              <button
+                type="button"
+                className={`brand-pill ${tab === 'password' ? 'active' : ''}`}
+                onClick={() => {
+                  setTab('password');
+                  setFeedback('');
+                }}
+              >
+                <KeyRound size={13} style={{ marginRight: 5, verticalAlign: 'middle' }} />
+                Change Password
               </button>
             </div>
 
@@ -540,6 +587,85 @@ export default function AdminDashboardModal({ isOpen, onClose, products, onProdu
                 </tbody>
               </table>
             </div>
+          )}
+
+          {/* Admin Password Change */}
+          {tab === 'password' && (
+            <form
+              onSubmit={handleChangePassword}
+              className="form-card"
+              style={{ maxWidth: 460, display: 'grid', gap: 14 }}
+            >
+              <div>
+                <h4 style={{ margin: '0 0 4px', fontSize: 16 }}>Update Admin Login Password</h4>
+                <p style={{ margin: 0, fontSize: 12.5, color: 'var(--espresso-muted)' }}>
+                  Enter your current password and set a new password (minimum 6 characters).
+                </p>
+              </div>
+
+              <div className="form-field">
+                <label>Current Password *</label>
+                <input
+                  type={showPwd ? 'text' : 'password'}
+                  required
+                  value={passwordForm.currentPassword}
+                  onChange={(e) =>
+                    setPasswordForm((f) => ({ ...f, currentPassword: e.target.value }))
+                  }
+                  placeholder="Enter current password"
+                />
+              </div>
+
+              <div className="form-field">
+                <label>New Password *</label>
+                <input
+                  type={showPwd ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  value={passwordForm.newPassword}
+                  onChange={(e) =>
+                    setPasswordForm((f) => ({ ...f, newPassword: e.target.value }))
+                  }
+                  placeholder="At least 6 characters"
+                />
+              </div>
+
+              <div className="form-field">
+                <label>Confirm New Password *</label>
+                <input
+                  type={showPwd ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  value={passwordForm.confirmPassword}
+                  onChange={(e) =>
+                    setPasswordForm((f) => ({ ...f, confirmPassword: e.target.value }))
+                  }
+                  placeholder="Re-enter new password"
+                />
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn-secondary-ivory"
+                  style={{ padding: '8px 12px', fontSize: 12.5, display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                  onClick={() => setShowPwd((v) => !v)}
+                >
+                  {showPwd ? <EyeOff size={14} /> : <Eye size={14} />}
+                  {showPwd ? 'Hide Passwords' : 'Show Passwords'}
+                </button>
+
+                <button
+                  type="submit"
+                  className="btn-primary-caramel"
+                  disabled={pwdSaving}
+                  style={{ padding: '10px 20px', fontSize: 13 }}
+                >
+                  <KeyRound size={14} />
+                  {pwdSaving ? 'Updating...' : 'Update Password'}
+                </button>
+              </div>
+            </form>
           )}
         </div>
       </div>

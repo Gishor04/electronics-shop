@@ -634,12 +634,12 @@ export default function App() {
                   margin: '0 0 10px',
                 }}
               >
-                YK PLAZA — Jaffna’s Award-Winning Flagship Store
+                YK PLAZA — Award-Winning Appliances Showroom
               </h2>
               <p style={{ color: 'var(--espresso-soft)', fontSize: 14.5, margin: '0 0 16px' }}>
                 Recognized as an All-Island Top Dealer by Samsung, Panasonic, Singer &amp; Innovex
                 (2025–2026). Every product features genuine showroom stock with showroom pickup or
-                Jaffna local delivery arranged via WhatsApp.
+                local &amp; islandwide delivery arranged via WhatsApp.
               </p>
               <div style={{ display: 'grid', gap: 8, fontSize: 13.5 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
@@ -655,10 +655,13 @@ export default function App() {
 
             <div className="showroom-photos">
               <div className="showroom-photo-frame">
-                <img src="/images/yk-plaza-storefront.jpg" alt="YK Plaza Jaffna Building" />
+                <img src="/images/yk-plaza-storefront.jpg" alt="YK Plaza Flagship Building" />
               </div>
               <div className="showroom-photo-frame">
-                <img src="/images/yk-plaza-awards.jpg" alt="YK Plaza Top Dealer Awards" />
+                <img src="/images/yk-plaza-awards.jpg" alt="YK Plaza Dealer Convention Award Plaques" />
+              </div>
+              <div className="showroom-photo-frame">
+                <img src="/images/yk-plaza-trophies.jpg" alt="YK Plaza Top Dealer Trophies & Awards" />
               </div>
               <div className="showroom-photo-frame">
                 <img src="/images/yk-plaza-appliances.jpg" alt="YK Plaza Appliances Display" />
@@ -706,7 +709,7 @@ export default function App() {
                 </div>
                 <p style={{ margin: 0, fontSize: 13, color: 'var(--espresso-soft)', lineHeight: 1.55 }}>
                   Send your booking via WhatsApp (+94 70 304 3636), deposit into our bank account,
-                  and share the receipt on WhatsApp for showroom pickup or Jaffna delivery.
+                  and share the receipt on WhatsApp for showroom pickup or home delivery.
                 </p>
               </div>
 
@@ -745,9 +748,9 @@ export default function App() {
             <div className="value-prop-card">
               <Truck size={24} color="var(--caramel)" />
               <div>
-                <strong style={{ display: 'block', fontSize: 13.5 }}>Jaffna Pickup &amp; Delivery</strong>
+                <strong style={{ display: 'block', fontSize: 13.5 }}>Showroom Pickup &amp; Delivery</strong>
                 <span style={{ fontSize: 12, color: 'var(--espresso-muted)' }}>
-                  Showroom pickup or Jaffna transport arranged
+                  Showroom pickup or local transport arranged
                 </span>
               </div>
             </div>
@@ -795,7 +798,7 @@ export default function App() {
               </div>
               <p style={{ fontSize: 13, lineHeight: 1.6, margin: 0, opacity: 0.82 }}>
                 Direct retail showroom stock for LED &amp; 4K Smart TVs, Washing Machines,
-                and Refrigerators at our Jaffna flagship showroom.
+                and Refrigerators at our flagship showroom.
               </p>
               <div className="footer-social-row">
                 <a
@@ -803,7 +806,7 @@ export default function App() {
                   target="_blank"
                   rel="noreferrer"
                   className="footer-social-link instagram"
-                  aria-label="Follow YK Plaza Jaffna on Instagram"
+                  aria-label="Follow YK Plaza on Instagram"
                 >
                   <Instagram size={15} />
                   <span>Instagram</span>
@@ -848,13 +851,13 @@ export default function App() {
               <div style={{ display: 'grid', gap: 6, fontSize: 13 }}>
                 <span>Direct Showroom Stock</span>
                 <span>Side-by-Side Spec Compare</span>
-                <span>Jaffna Pickup &amp; Delivery Arrangement</span>
+                <span>Showroom Pickup &amp; Delivery</span>
                 <span>Bank Deposit + WhatsApp (+94 70 304 3636)</span>
               </div>
             </div>
 
             <div>
-              <h4 className="footer-heading">Jaffna Showroom &amp; Newsletter</h4>
+              <h4 className="footer-heading">Showroom Contact &amp; Newsletter</h4>
               <div style={{ display: 'grid', gap: 6, fontSize: 13, marginBottom: 12 }}>
                 <span>39, Stanley Road, Jaffna</span>
                 <span>Call &amp; WhatsApp: +94 70 304 3636</span>

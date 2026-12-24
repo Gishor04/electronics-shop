@@ -115,6 +115,41 @@ router.get('/me', requireAuth, async (req, res) => {
   }
 });
 
+// POST /api/auth/change-password - Change signed-in user/admin password
+router.post('/change-password', requireAuth, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ message: 'Current password and new password are required.' });
+    }
+    if (String(newPassword).length < 6) {
+      return res.status(400).json({ message: 'New password must be at least 6 characters.' });
+    }
+    if (String(currentPassword) === String(newPassword)) {
+      return res.status(400).json({ message: 'New password must be different from your current password.' });
+    }
+
+    if (!isDbConnected()) {
+      const memUser = memoryStore.users.find((u) => String(u._id) === String(req.user.id));
+      if (!memUser || !verifyPassword(String(currentPassword), memUser.passwordHash)) {
+        return res.status(401).json({ message: 'Current password is incorrect.' });
+      }
+      memUser.passwordHash = hashPassword(String(newPassword));
+      return res.json({ message: 'Password updated successfully.' });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user || !verifyPassword(String(currentPassword), user.passwordHash)) {
+      return res.status(401).json({ message: 'Current password is incorrect.' });
+    }
+    user.passwordHash = hashPassword(String(newPassword));
+    await user.save();
+    res.json({ message: 'Password updated successfully.' });
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to update password', error: err.message });
+  }
+});
+
 // GET /api/auth/customers - Admin list registered customers
 router.get('/customers', requireAuth, requireAdmin, async (req, res) => {
   try {
