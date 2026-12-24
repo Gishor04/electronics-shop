@@ -90,6 +90,7 @@ export default function App() {
   const [toast, setToast] = useState('');
 
   const catalogRef = useRef(null);
+  const catalogReqRef = useRef(0);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -140,6 +141,7 @@ export default function App() {
   }, [loadMeta]);
 
   const loadCatalog = useCallback(async () => {
+    const reqId = ++catalogReqRef.current;
     setLoading(true);
     setApiError('');
     try {
@@ -154,6 +156,8 @@ export default function App() {
         limit: 150,
       });
 
+      if (reqId !== catalogReqRef.current) return;
+
       if (appliedSearch.trim() && selectedCategory !== 'All' && !(data.products || []).length) {
         const allData = await api.getProducts({
           q: appliedSearch,
@@ -162,6 +166,7 @@ export default function App() {
           sort: serverSort,
           limit: 150,
         });
+        if (reqId !== catalogReqRef.current) return;
         if ((allData.products || []).length > 0) {
           data = allData;
           setSelectedCategory('All');
@@ -174,9 +179,12 @@ export default function App() {
         setBrands(data.brands);
       }
     } catch (err) {
+      if (reqId !== catalogReqRef.current) return;
       setApiError(err.message || 'Failed to load products.');
     } finally {
-      setLoading(false);
+      if (reqId === catalogReqRef.current) {
+        setLoading(false);
+      }
     }
   }, [appliedSearch, selectedCategory, selectedBrand, sortBy]);
 
